@@ -145,13 +145,13 @@
     const list = orgs && orgs.length ? orgs : [...DEFAULT_ORGS];
     const o = (i) => list[i % list.length];
     const sampleRoles = [
-      { horizon: 'H3', role: 'Foresight stewardship, coalition convening, and shared ambition synthesis.', need: 'Policy grounding and community realities from partners.' },
-      { horizon: 'H2', role: 'Technical bridge translating spatial evidence and practical transition pathways.', need: 'Shared safeguards criteria and local validation.' },
-      { horizon: 'H3', role: 'Community agency, equity safeguards, and inclusive benefit-sharing advocacy.', need: 'Early project intelligence and coalition alignment.' },
-      { horizon: 'H2', role: 'Energy transition policy architecture and national-to-local governance dialogue.', need: 'Demonstrable models proving responsible RE works at scale.' },
-      { horizon: 'H1', role: 'Just transition social dialogue and durable multi-stakeholder coalition building.', need: 'Clear 2030 narrative connecting clean energy to livelihoods.' },
-      { horizon: 'H1', role: 'Corporate accountability, rights benchmarking, and transparent safeguard norms.', need: 'Shared signals on emerging project and supply-chain risks.' },
-      { horizon: 'H2', role: 'Offshore and marine renewable energy pathways and coastal coexistence learning.', need: 'Community safeguard protocols and domestic policy alignment.' }
+      { horizon: 'H3', role: 'Foresight stewardship, coalition convening, and shared ambition synthesis.', need: 'Policy grounding and community realities from partners.', confirmed: true },
+      { horizon: 'H2', role: 'Technical bridge translating spatial evidence and practical transition pathways.', need: 'Shared safeguards criteria and local validation.', confirmed: true },
+      { horizon: 'H3', role: 'Community agency, equity safeguards, and inclusive benefit-sharing advocacy.', need: 'Early project intelligence and coalition alignment.', confirmed: true },
+      { horizon: 'H2', role: 'Energy transition policy architecture and national-to-local governance dialogue.', need: 'Demonstrable models proving responsible RE works at scale.', confirmed: false },
+      { horizon: 'H1', role: 'Just transition social dialogue and durable multi-stakeholder coalition building.', need: 'Clear 2030 narrative connecting clean energy to livelihoods.', confirmed: false },
+      { horizon: 'H1', role: 'Corporate accountability, rights benchmarking, and transparent safeguard norms.', need: 'Shared signals on emerging project and supply-chain risks.', confirmed: false },
+      { horizon: 'H2', role: 'Offshore and marine renewable energy pathways and coastal coexistence learning.', need: 'Community safeguard protocols and domestic policy alignment.', confirmed: false }
     ];
     const orgRoles = {};
     list.forEach((name, idx) => { orgRoles[name] = { ...sampleRoles[idx % sampleRoles.length] }; });
@@ -164,18 +164,18 @@
       })),
       voiceNotes: 'Dry-run sample: balanced spread across H1, H2, and H3 voices across In-Room and Online participants.',
       pairs: [
-        { id: 'dp1', label: 'Table Pair A (In-Room)', mode: 'Room', members: [`${o(0)} (H3)`, `${o(4)} (H1)`] },
-        { id: 'dp2', label: 'Table Pair B (In-Room)', mode: 'Room', members: [`${o(2)} (H3)`, `${o(6)} (H2)`] },
-        { id: 'dp3', label: 'Breakout 1 (Online)', mode: 'Online', members: [`${o(1)} (H2)`, `${o(3)} (H2)`, `${o(5)} (H1)`] }
+        { id: 'dp1', label: 'Table Pair A (In-Room)', mode: 'Room', members: [`${o(0)} (1st: H3 / 2nd: H2)`, `${o(4)} (1st: H1 / 2nd: H2)`] },
+        { id: 'dp2', label: 'Table Pair B (In-Room)', mode: 'Room', members: [`${o(2)} (1st: H3 / 2nd: H1)`, `${o(6)} (1st: H2 / 2nd: H3)`] },
+        { id: 'dp3', label: 'Breakout 1 (Online)', mode: 'Online', members: [`${o(1)} (1st: H2 / 2nd: H1)`, `${o(3)} (1st: H2 / 2nd: H3)`, `${o(5)} (1st: H1 / 2nd: H3)`] }
       ],
       melItems: [
-        { id: 'dm1', category: 'keep', org: o(0), author: 'Sample Lead 1', mode: 'Room', text: 'Strong cross-organisation trust and willingness to align around a shared 2030 ambition.', votes: 3 },
-        { id: 'dm2', category: 'friction', org: o(1), author: 'Sample Lead 2', mode: 'Online', text: 'Permitting timelines and fragmented spatial data create avoidable tension around project siting.', votes: 4 },
-        { id: 'dm3', category: 'seed', org: o(2), author: 'Sample Lead 3', mode: 'Room', text: 'Growing local appetite for community-informed siting and nature-positive renewable energy pilots.', votes: 4 }
+        { id: 'dm1', category: 'keep', promptKey: 'more_of', org: o(0), author: 'Sample Lead 1', mode: 'Room', voicePrimary: 'H3', voiceSecondary: 'H2', text: 'Strong cross-organisation trust and willingness to align around a shared 2030 ambition.', votes: 3 },
+        { id: 'dm2', category: 'friction', promptKey: 'differently', org: o(1), author: 'Sample Lead 2', mode: 'Online', voicePrimary: 'H2', voiceSecondary: 'H1', text: 'Permitting timelines and fragmented spatial data create avoidable tension around project siting.', votes: 4 },
+        { id: 'dm3', category: 'seed', promptKey: 'changing', org: o(2), author: 'Sample Lead 3', mode: 'Room', voicePrimary: 'H3', voiceSecondary: 'H1', text: 'Growing local appetite for community-informed siting and nature-positive renewable energy pilots.', votes: 4 }
       ],
       newsItems: [
-        { id: 'dn1', pair: `Table Pair A (In-Room): ${o(0)} + ${o(4)}`, horizon: 'H3', headline: 'Philippines Sets Regional Benchmark for Rights-Respecting, Nature-Positive Clean Energy Siting', subhead: 'Open spatial norms co-developed by communities, civil society, and agencies halve project delays while protecting livelihoods.', quote: '"Doing siting right from day one became the fastest way to build clean power."', votes: 5 },
-        { id: 'dn2', pair: `Breakout 1 (Online): ${o(1)} + ${o(3)} + ${o(5)}`, horizon: 'H2', headline: 'Host Provinces & Coastal Communities Co-Design Shared-Benefit Renewable Energy Hubs', subhead: 'Transparent benefit-sharing covenants turn host municipalities into long-term clean energy stewards.', quote: '"Communities moved from being consulted last to shaping the map first."', votes: 4 }
+        { id: 'dn1', pair: `Table Pair A (In-Room): ${o(0)} + ${o(4)}`, horizon: 'H3', headline: 'Philippines Sets Regional Benchmark for Rights-Respecting, Nature-Positive Clean Energy Siting', subhead: 'Communities, civil society, and agencies co-developed open spatial norms that halved project delays while protecting local livelihoods.', reiPhRole2030: 'REI PH acted as the trusted neutral bridge — convening developers, LGUs, and community coalitions to adopt shared responsible-siting standards.', quote: '"Doing siting right from day one became the fastest way to build clean power."', votes: 5 },
+        { id: 'dn2', pair: `Breakout 1 (Online): ${o(1)} + ${o(3)} + ${o(5)}`, horizon: 'H2', headline: 'Host Provinces & Coastal Communities Co-Design Shared-Benefit Renewable Energy Hubs', subhead: 'Transparent benefit-sharing covenants and shared ecological data turned host municipalities into long-term clean energy stewards.', reiPhRole2030: 'REI PH anchored the coalition learning hub, linking community-led research with national grid and offshore policy dialogues.', quote: '"Communities moved from being consulted last to shaping the map first."', votes: 4 }
       ],
       orgRoles,
       orgLinks: [
@@ -187,6 +187,10 @@
       ],
       parkingLot: [
         { id: 'dpk1', org: o(0), author: 'Facilitator', text: 'Confirm Q1 2027 operational milestones and budget allocation during the January 2027 strategy meeting.' }
+      ],
+      closingReflections: [
+        { id: 'dcr1', org: o(2), author: 'Sample Lead 3', mode: 'Room', voicePrimary: 'H3', voiceSecondary: 'H1', text: 'Energized by how our H1 safeguards and H3 co-ownership visions reinforce each other rather than compete.' },
+        { id: 'dcr2', org: o(3), author: 'Sample Lead 4', mode: 'Online', voicePrimary: 'H2', voiceSecondary: 'H3', text: 'In January, let us map which two 2030 headlines become our shared flagship bridges for 2027–2028.' }
       ],
       handoff: {
         northStar: 'By 2030, the Philippines accelerates clean energy that is visibly fair, community-trusted, and nature-positive.',
@@ -233,6 +237,10 @@
         break;
       }
       case 'UPDATE_SETTINGS': {
+        if (typeof action.preReadUrl === 'string') {
+          const rawUrl = action.preReadUrl.trim();
+          room.preReadUrl = (/^https?:\/\//i.test(rawUrl) || rawUrl === '') ? rawUrl : `https://${rawUrl}`;
+        }
         if (action.durations) {
           Object.keys(action.durations).forEach(k => {
             const mins = Number(action.durations[k]);
@@ -247,7 +255,7 @@
         if (Array.isArray(action.orgs) && action.orgs.length >= 2) {
           room.orgs = [...new Set(action.orgs)];
           room.orgs.forEach(org => {
-            if (!room.orgRoles[org]) room.orgRoles[org] = { horizon: 'H2', role: '', need: '' };
+            if (!room.orgRoles[org]) room.orgRoles[org] = { horizon: 'H2', role: '', need: '', confirmed: false };
             if (!room.participants.some(p => p.org === org)) {
               room.participants.push({ id: localId('p'), org, name: '', mode: 'Online', first: '', second: '', third: '' });
             }
@@ -296,7 +304,10 @@
               id: localId('pair'),
               label: mode === 'Room' ? `Table Pair ${String.fromCharCode(65 + tIdx++)} (In-Room)` : `Breakout ${++bIdx} (Online)`,
               mode,
-              members: g.map(m => `${m.org}${m.name ? ` · ${m.name}` : ''}${m.first ? ` (${m.first})` : ''}`)
+              members: g.map(m => {
+                const v = m.first ? (m.second ? ` (1st: ${m.first} / 2nd: ${m.second})` : ` (${m.first})`) : '';
+                return `${m.org}${m.name ? ` · ${m.name}` : ''}${v}`;
+              })
             });
           });
         });
@@ -304,7 +315,18 @@
         break;
       }
       case 'ADD_MEL':
-        room.melItems.unshift({ id: localId('mel'), category: action.category || 'keep', org: action.org || 'SteerComm', author: action.author || '', mode: action.mode || 'Room', text: action.text, votes: 1 });
+        room.melItems.unshift({
+          id: localId('mel'),
+          category: action.category || 'keep',
+          promptKey: action.promptKey || '',
+          org: action.org || 'SteerComm',
+          author: action.author || '',
+          mode: action.mode || 'Room',
+          voicePrimary: action.voicePrimary || '',
+          voiceSecondary: action.voiceSecondary || '',
+          text: action.text,
+          votes: 1
+        });
         break;
       case 'VOTE_MEL': {
         const m = room.melItems.find(x => x.id === action.id);
@@ -323,7 +345,16 @@
         room.melItems = room.melItems.filter(x => x.id !== action.id);
         break;
       case 'ADD_NEWS':
-        room.newsItems.unshift({ id: localId('news'), pair: action.pair || 'Cross-Org Pair', horizon: action.horizon || 'H3', headline: action.headline, subhead: action.subhead, quote: action.quote || '', votes: 1 });
+        room.newsItems.unshift({
+          id: localId('news'),
+          pair: action.pair || 'Cross-Org Pair',
+          horizon: action.horizon || 'H3',
+          headline: action.headline,
+          subhead: action.subhead,
+          reiPhRole2030: action.reiPhRole2030 || '',
+          quote: action.quote || '',
+          votes: 1
+        });
         break;
       case 'VOTE_NEWS': {
         const n = room.newsItems.find(x => x.id === action.id);
@@ -333,9 +364,21 @@
       case 'DELETE_NEWS':
         room.newsItems = room.newsItems.filter(x => x.id !== action.id);
         break;
-      case 'SAVE_ORG_ROLE':
-        room.orgRoles[action.org] = { horizon: action.horizon || 'H2', role: action.role || '', need: action.need || '' };
+      case 'SAVE_ORG_ROLE': {
+        const prev = room.orgRoles[action.org] || {};
+        room.orgRoles[action.org] = {
+          horizon: action.horizon || 'H2',
+          role: action.role || '',
+          need: action.need || '',
+          confirmed: typeof action.confirmed === 'boolean' ? action.confirmed : Boolean(prev.confirmed)
+        };
         break;
+      }
+      case 'TOGGLE_ORG_CONFIRMED': {
+        if (!room.orgRoles[action.org]) room.orgRoles[action.org] = { horizon: 'H2', role: '', need: '', confirmed: false };
+        room.orgRoles[action.org].confirmed = typeof action.confirmed === 'boolean' ? action.confirmed : !room.orgRoles[action.org].confirmed;
+        break;
+      }
       case 'ADD_ORG_LINK':
         room.orgLinks.push({ id: localId('lk'), from: action.from, to: action.to, label: action.label });
         break;
@@ -347,6 +390,21 @@
         break;
       case 'DELETE_PARKING':
         room.parkingLot = room.parkingLot.filter(p => p.id !== action.id);
+        break;
+      case 'ADD_CLOSING_REFLECTION':
+        if (!Array.isArray(room.closingReflections)) room.closingReflections = [];
+        room.closingReflections.unshift({
+          id: localId('cr'),
+          org: action.org || 'SteerComm',
+          author: action.author || '',
+          mode: action.mode || 'Room',
+          voicePrimary: action.voicePrimary || '',
+          voiceSecondary: action.voiceSecondary || '',
+          text: action.text
+        });
+        break;
+      case 'DELETE_CLOSING_REFLECTION':
+        room.closingReflections = (room.closingReflections || []).filter(c => c.id !== action.id);
         break;
       case 'UPDATE_HANDOFF':
         room.handoff = { northStar: action.northStar || '', questions: action.questions || '' };
@@ -539,11 +597,12 @@
 
   function buildInitialLocalState(code) {
     const orgRoles = {};
-    DEFAULT_ORGS.forEach(o => { orgRoles[o] = { horizon: 'H2', role: '', need: '' }; });
+    DEFAULT_ORGS.forEach(o => { orgRoles[o] = { horizon: 'H2', role: '', need: '', confirmed: false }; });
     return {
       code,
       isDemo: false,
       activeSegment: 'overview',
+      preReadUrl: '',
       orgs: [...DEFAULT_ORGS],
       durations: { overview: 5400, seg1: 600, seg2: 600, seg3: 1800, seg4: 1800, seg5: 600 },
       timer: { segment: 'seg1', durationSeconds: 600, remainingSeconds: 600, running: false, startedAt: null },
@@ -557,6 +616,7 @@
       orgRoles,
       orgLinks: [],
       parkingLot: [],
+      closingReflections: [],
       handoff: { northStar: '', questions: '' },
       connectedClients: 1
     };
@@ -858,6 +918,79 @@
     `).join('');
   }
 
+  // ==================== VOICE ANCHOR ENGINE (ANCHORS SEGMENTS 2–5) ====================
+  const VOICE_ANCHOR_PROMPTS = {
+    seg2: {
+      H1: 'Your H1 stability lens spots what is working today that REI PH must protect before scaling.',
+      H2: 'Your H2 transition lens spots where current 2026 friction can become practical innovation.',
+      H3: 'Your H3 transformation lens spots early 2026 seeds pointing toward a bold 2030 future.'
+    },
+    seg3: {
+      H1: 'Your H1 lens keeps 2030 headlines grounded in durable trust and real-world safeguards — stretch into your secondary voice to imagine breakthroughs!',
+      H2: 'Your H2 lens translates bold 2030 headlines into credible bridges and "what had to happen" tipping points.',
+      H3: 'Your H3 lens pushes your pair toward ambitious, socially just and ecologically safe 2030 headlines!'
+    },
+    seg4: {
+      H1: 'Your H1 lens ensures your org’s hoped-for 2030 role protects coalition continuity and accountability.',
+      H2: 'Your H2 lens spots high-leverage collaboration links between organisations across the constellation.',
+      H3: 'Your H3 lens stretches your org’s puzzle tile beyond today’s capacity into what you hope REI PH can become.'
+    },
+    seg5: {
+      H1: 'Before January 2027, use your H1 lens to flag essential foundations we must not lose in transition.',
+      H2: 'Before January 2027, use your H2 lens to name the key H1 → H3 bridge questions for our strategy session.',
+      H3: 'Before January 2027, use your H3 lens to guard our shared 2030 ambition so it stays bold.'
+    }
+  };
+
+  const MEL_PROMPT_LABELS = {
+    changing: 'Changing in 2026',
+    more_of: 'See more of',
+    differently: 'Do differently',
+    missing: 'What we’re missing'
+  };
+
+  function getActiveUserVoice() {
+    if (roomState && identity && identity.name && identity.name !== 'Facilitator') {
+      const match = (roomState.participants || []).find(
+        p => p.name && p.name.toLowerCase() === identity.name.toLowerCase() && p.first
+      );
+      if (match) return { first: match.first, second: match.second || '', logged: true };
+    }
+    return { first: myVoiceDraft.first || 'H3', second: myVoiceDraft.second || 'H2', logged: false };
+  }
+
+  function renderVoiceAnchorBar() {
+    const bar = $('voice-anchor-bar');
+    if (!bar) return;
+    if (!['seg2', 'seg3', 'seg4', 'seg5'].includes(localTab)) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+
+    const v = getActiveUserVoice();
+    const m1 = HORIZON_META[v.first] || HORIZON_META.H3;
+    const m2 = v.second ? HORIZON_META[v.second] : null;
+    $('voice-anchor-badges').innerHTML = `
+      <span class="pill ${m1.pillClass}">1st: ${v.first}</span>
+      ${m2 ? `<span class="pill ${m2.pillClass}" style="opacity:0.85;">2nd: ${v.second}</span>` : ''}
+    `;
+
+    const segPrompt = (VOICE_ANCHOR_PROMPTS[localTab] && VOICE_ANCHOR_PROMPTS[localTab][v.first]) || '';
+    const secondaryHint = m2 ? ` (Secondary: <strong>${v.second} · ${m2.subtitle}</strong>)` : '';
+    $('voice-anchor-prompt').innerHTML = `${escapeHtml(segPrompt)}${secondaryHint}`;
+
+    // Room-wide Primary voice distribution pills
+    const counts = { H1: 0, H2: 0, H3: 0 };
+    (roomState.participants || []).forEach(p => { if (counts[p.first] !== undefined) counts[p.first]++; });
+    $('voice-anchor-room').innerHTML = `
+      <span class="voice-anchor-label">Room Primary:</span>
+      <span class="voice-tag-inline h1-pill badge-mono">H1 ${counts.H1}</span>
+      <span class="voice-tag-inline h2-pill badge-mono">H2 ${counts.H2}</span>
+      <span class="voice-tag-inline h3-pill badge-mono">H3 ${counts.H3}</span>
+    `;
+  }
+
   // ==================== SEGMENT 1: VOICES ====================
   function renderMyVoiceButtons() {
     document.querySelectorAll('.rank-choice').forEach(btn => {
@@ -868,7 +1001,7 @@
         btn.classList.add(`selected-${h}`);
       }
     });
-    $('my-voice-preview').textContent = `"Primarily ${myVoiceDraft.first}, Second ${myVoiceDraft.second}, Least ${myVoiceDraft.third}"`;
+    $('my-voice-preview').textContent = `"Primary ${myVoiceDraft.first}, Secondary ${myVoiceDraft.second}, Least ${myVoiceDraft.third}"`;
   }
 
   function selectMyVoiceRank(rank, h) {
@@ -944,8 +1077,9 @@
       }).join('');
     }
 
-    // Voice Balance Analytics
+    // Voice Balance Analytics (Primary & Secondary)
     const counts = { H1: 0, H2: 0, H3: 0 };
+    const secCounts = { H1: 0, H2: 0, H3: 0 };
     let roomCount = 0;
     let onlineCount = 0;
     let logged = 0;
@@ -954,6 +1088,7 @@
         if (p.mode === 'Room') roomCount++; else onlineCount++;
       }
       if (counts[p.first] !== undefined) { counts[p.first]++; logged++; }
+      if (secCounts[p.second] !== undefined) { secCounts[p.second]++; }
     });
     $('hybrid-split-badge').textContent = `${roomCount} In-Room · ${onlineCount} Online`;
 
@@ -964,7 +1099,7 @@
         <div>
           <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
             <span style="font-weight:700; color:${m.color};">${m.name}</span>
-            <span class="badge-mono" style="color:var(--ink-muted);">${counts[h]} (${pct}%)</span>
+            <span class="badge-mono" style="color:var(--ink-muted);">1st: ${counts[h]} (${pct}%) · 2nd: ${secCounts[h]}</span>
           </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${m.color};"></div></div>
         </div>
@@ -973,13 +1108,14 @@
 
     const alertEl = $('voice-blindspot-alert');
     if (logged === 0) {
-      alertEl.textContent = 'Waiting for participants to submit their Horizon Voice rankings above.';
+      alertEl.textContent = 'Waiting for participants to submit their Primary & Secondary Horizon Voice rankings above.';
     } else {
       const missing = ['H1', 'H2', 'H3'].filter(h => counts[h] === 0);
       if (missing.length) {
-        alertEl.innerHTML = `<strong style="color:var(--h2);">Blind Spot Alert:</strong> No primary <strong>${missing.join(' / ')}</strong> voices yet. Ask someone with ${missing.join(' or ')} as their 2nd voice to deliberately hold that lens.`;
+        const backups = missing.map(h => `${h} (${secCounts[h]} secondary)`).join(', ');
+        alertEl.innerHTML = `<strong style="color:var(--h2);">Blind Spot Alert:</strong> No primary <strong>${missing.join(' / ')}</strong> voices yet. Tap secondary voices — ${backups} — to deliberately hold that lens in Segments 2–5.`;
       } else {
-        alertEl.innerHTML = `<strong style="color:var(--lime-ink);">Balanced Voices:</strong> All three Horizon Voices are active (${counts.H1} H1, ${counts.H2} H2, ${counts.H3} H3).`;
+        alertEl.innerHTML = `<strong style="color:var(--lime-ink);">Balanced Voices:</strong> All three Horizon Voices are active (${counts.H1} H1, ${counts.H2} H2, ${counts.H3} H3 primary) — ready to anchor Segments 2–5.`;
       }
     }
 
@@ -1039,6 +1175,19 @@
   // ==================== SEGMENT 2: H1 MEL SCAN ====================
   function renderSeg2() {
     const isFac = identity.role === 'facilitator';
+    const preReadBtn = $('btn-open-preread');
+    const preReadHint = $('preread-status-hint');
+    if (preReadBtn) {
+      if (roomState.preReadUrl) {
+        preReadBtn.href = roomState.preReadUrl;
+        preReadBtn.classList.remove('hidden');
+        if (preReadHint) preReadHint.textContent = 'H1 Pre-read linked above';
+      } else {
+        preReadBtn.classList.add('hidden');
+        if (preReadHint) preReadHint.textContent = isFac ? 'Tip: Add H1 pre-read URL in Settings' : 'Use H1 pre-read from chat or printout';
+      }
+    }
+
     ['keep', 'friction', 'seed'].forEach(cat => {
       const items = (roomState.melItems || [])
         .filter(i => i.category === cat)
@@ -1046,11 +1195,21 @@
       $(`count-mel-${cat}`).textContent = String(items.length);
       const col = $(`mel-col-${cat}`);
       if (!items.length) {
-        col.innerHTML = `<div class="card-subtle" style="text-align:center; font-size:12px; color:var(--ink-muted); border-style:dashed;">No observations yet. Submit one above!</div>`;
+        col.innerHTML = `<div class="card-subtle" style="text-align:center; font-size:12px; color:var(--ink-muted); border-style:dashed;">No observations yet. Click a guiding question above and post!</div>`;
         return;
       }
-      col.innerHTML = items.map(item => `
+      col.innerHTML = items.map(item => {
+        const pLabel = item.promptKey && MEL_PROMPT_LABELS[item.promptKey] ? MEL_PROMPT_LABELS[item.promptKey] : '';
+        const v1 = item.voicePrimary && HORIZON_META[item.voicePrimary];
+        const v2 = item.voiceSecondary && HORIZON_META[item.voiceSecondary];
+        return `
         <div class="card-subtle stack-sm">
+          ${(pLabel || v1) ? `
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              ${pLabel ? `<span class="voice-tag-inline" style="background:var(--surface); border:1px solid var(--border); color:var(--ink-muted);">${escapeHtml(pLabel)}</span>` : ''}
+              ${v1 ? `<span class="voice-tag-inline ${v1.pillClass}">${item.voicePrimary}${v2 ? ` · ${item.voiceSecondary}` : ''}</span>` : ''}
+            </div>
+          ` : ''}
           <p style="font-size:13px;">${escapeHtml(item.text)}</p>
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; padding-top:6px; border-top:1px solid var(--border); font-size:12px;">
             <span style="color:var(--ink-muted); font-weight:600;">${escapeHtml(item.org)}${item.author ? ` · ${escapeHtml(item.author)}` : ''}</span>
@@ -1061,7 +1220,8 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     });
   }
 
@@ -1118,11 +1278,21 @@
               <span style="color:var(--ink-muted);">${escapeHtml(n.pair)}</span>
             </div>
             <h4 style="font-size:20px; line-height:1.25;">${escapeHtml(n.headline)}</h4>
-            <p style="font-size:13px; color:var(--ink-muted);">${escapeHtml(n.subhead)}</p>
+            <div style="font-size:12.5px; color:var(--ink-muted);">
+              <strong style="color:var(--ink);">What had to happen:</strong> ${escapeHtml(n.subhead)}
+            </div>
+            ${n.reiPhRole2030 ? `
+              <div style="font-size:12.5px; color:var(--ink-muted);">
+                <strong style="color:var(--ink);">REI PH in 2030:</strong> ${escapeHtml(n.reiPhRole2030)}
+              </div>
+            ` : ''}
             ${n.quote ? `<blockquote class="news-quote">${escapeHtml(n.quote)}</blockquote>` : ''}
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
-            <button type="button" onclick="voteNews('${n.id}')" class="btn btn-sm badge-mono">&#9733; Resonates (${n.votes})</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" onclick="voteNews('${n.id}')" class="btn btn-sm badge-mono">&#9733; Resonates (${n.votes})</button>
+              <button type="button" onclick="openBroadcastModal('${n.id}')" class="btn btn-sm" title="Project in 2030 News Broadcaster view">Broadcast &#9654;</button>
+            </div>
             ${isFac ? `<button type="button" onclick="deleteNews('${n.id}')" class="btn btn-sm">Remove</button>` : ''}
           </div>
         </article>
@@ -1130,7 +1300,39 @@
     }).join('');
   }
 
-  window.voteNews = (id) => postAction({ type: 'VOTE_NEWS', id });
+  let currentBroadcastNewsId = null;
+  window.openBroadcastModal = function openBroadcastModal(id) {
+    const item = (roomState.newsItems || []).find(n => n.id === id);
+    if (!item) return;
+    currentBroadcastNewsId = id;
+    closeAllOverlays();
+    const m = HORIZON_META[item.horizon] || HORIZON_META.H3;
+    const pill = $('broadcast-horizon-pill');
+    pill.className = `pill ${m.pillClass}`;
+    pill.textContent = `${item.horizon} · 2030 EDITION`;
+    $('broadcast-pair').textContent = item.pair || 'Cross-Org Pair';
+    $('broadcast-headline').textContent = item.headline;
+    $('broadcast-subhead').textContent = item.subhead;
+    $('broadcast-reiph').textContent = item.reiPhRole2030 || 'REI PH convened partners and unlocked the enabling conditions for this 2030 breakthrough.';
+    const qEl = $('broadcast-quote');
+    if (item.quote) {
+      qEl.textContent = item.quote;
+      qEl.classList.remove('hidden');
+    } else {
+      qEl.classList.add('hidden');
+    }
+    $('btn-broadcast-vote').textContent = `★ Resonates (${item.votes})`;
+    $('modal-backdrop').classList.remove('hidden');
+    $('broadcast-modal').classList.remove('hidden');
+  };
+
+  window.voteNews = (id) => {
+    postAction({ type: 'VOTE_NEWS', id });
+    if (currentBroadcastNewsId === id) {
+      const updated = (roomState.newsItems || []).find(n => n.id === id);
+      if (updated) $('btn-broadcast-vote').textContent = `★ Resonates (${updated.votes})`;
+    }
+  };
   window.deleteNews = (id) => postAction({ type: 'DELETE_NEWS', id });
 
   // ==================== SEGMENT 4: ORG PUZZLE ====================
@@ -1151,6 +1353,10 @@
 
   function renderSeg4(forceFormSync = false) {
     const orgs = roomState.orgs || DEFAULT_ORGS;
+    const confirmedCount = orgs.filter(o => roomState.orgRoles && roomState.orgRoles[o] && roomState.orgRoles[o].confirmed).length;
+    const confBadge = $('puzzle-confirmed-count');
+    if (confBadge) confBadge.textContent = `${confirmedCount} / ${orgs.length} confirmed`;
+
     const cx = 320, cy = 230, rx = 215, ry = 158;
     const coords = orgs.map((name, i) => {
       const angle = -Math.PI / 2 + (i * 2 * Math.PI) / orgs.length;
@@ -1194,10 +1400,11 @@
     `;
 
     const nodesSvg = coords.map(c => {
-      const info = (roomState.orgRoles && roomState.orgRoles[c.name]) || { horizon: 'H2', role: '' };
+      const info = (roomState.orgRoles && roomState.orgRoles[c.name]) || { horizon: 'H2', role: '', confirmed: false };
       const color = (HORIZON_META[info.horizon] || HORIZON_META.H2).color;
       const isSelected = c.name === selectedPuzzleOrg;
       const hasRole = Boolean(info.role && info.role.trim());
+      const isConfirmed = Boolean(info.confirmed);
       const safeName = c.name.replace(/'/g, "\\'");
       return `
         <g class="org-node" onclick="selectPuzzleOrg('${safeName}')">
@@ -1206,7 +1413,10 @@
           <text x="${c.x}" y="${c.y + 4}" text-anchor="middle" fill="${color}" font-size="12" font-weight="700">${info.horizon}</text>
           <rect x="${c.x - 62}" y="${c.y + 33}" width="124" height="22" rx="6" fill="var(--surface)" stroke="${isSelected ? color : 'var(--border)'}" stroke-width="1"/>
           <text x="${c.x}" y="${c.y + 48}" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="${isSelected ? '700' : '600'}">${escapeHtml(c.short)}</text>
-          ${hasRole ? `<circle cx="${c.x + 19}" cy="${c.y - 19}" r="6" fill="#72D600" stroke="var(--surface)" stroke-width="1.5"/>` : ''}
+          ${isConfirmed
+            ? `<circle cx="${c.x + 19}" cy="${c.y - 19}" r="8" fill="#72D600" stroke="var(--surface)" stroke-width="1.5"/><text x="${c.x + 19}" y="${c.y - 16}" text-anchor="middle" fill="#192b41" font-size="10" font-weight="900">&#10003;</text>`
+            : (hasRole ? `<circle cx="${c.x + 19}" cy="${c.y - 19}" r="6" fill="#72D600" stroke="var(--surface)" stroke-width="1.5"/>` : '')
+          }
         </g>
       `;
     }).join('');
@@ -1215,7 +1425,26 @@
 
     // Right-hand editor (do not clobber while typing)
     $('puzzle-org-title').textContent = selectedPuzzleOrg;
-    const roleObj = (roomState.orgRoles && roomState.orgRoles[selectedPuzzleOrg]) || { horizon: 'H2', role: '', need: '' };
+    const orgParticipants = (roomState.participants || []).filter(p => p.org === selectedPuzzleOrg && p.first);
+    const voicesWrap = $('puzzle-org-voices');
+    if (voicesWrap) {
+      if (orgParticipants.length) {
+        voicesWrap.innerHTML = `<span style="font-size:11px; color:var(--ink-muted); font-weight:600;">Logged voices:</span>` +
+          orgParticipants.map(p => {
+            const m1 = HORIZON_META[p.first] || HORIZON_META.H2;
+            return `<span class="voice-tag-inline ${m1.pillClass}">${escapeHtml(p.name || 'Member')}: 1st ${p.first}${p.second ? ` / 2nd ${p.second}` : ''}</span>`;
+          }).join('');
+      } else {
+        voicesWrap.innerHTML = `<span style="font-size:11px; color:var(--ink-muted);">No Segment 1 voice rankings logged for this org yet.</span>`;
+      }
+    }
+
+    const roleObj = (roomState.orgRoles && roomState.orgRoles[selectedPuzzleOrg]) || { horizon: 'H2', role: '', need: '', confirmed: false };
+    const confirmBtn = $('btn-confirm-org-role');
+    if (confirmBtn) {
+      confirmBtn.textContent = roleObj.confirmed ? '✓ Confirmed in Plenary' : 'Confirm Role in Plenary';
+      confirmBtn.className = roleObj.confirmed ? 'btn btn-sm confirmed-badge' : 'btn btn-sm';
+    }
     const roleEl = $('puzzle-org-role');
     const needEl = $('puzzle-org-need');
     const horEl = $('puzzle-org-horizon');
@@ -1246,13 +1475,47 @@
 
   // ==================== SEGMENT 5: JAN 2027 HANDOFF ====================
   function renderSeg5() {
+    const isFac = identity.role === 'facilitator';
     const nsEl = $('handoff-northstar');
     const qEl = $('handoff-questions');
     if (document.activeElement !== nsEl) nsEl.value = (roomState.handoff && roomState.handoff.northStar) || '';
     if (document.activeElement !== qEl) qEl.value = (roomState.handoff && roomState.handoff.questions) || '';
 
+    // Live Closing Reflections list
+    const reflections = roomState.closingReflections || [];
+    const closingCount = $('closing-count-badge');
+    if (closingCount) closingCount.textContent = `${reflections.length} ${reflections.length === 1 ? 'reflection' : 'reflections'}`;
+    const closingList = $('closing-list');
+    if (closingList) {
+      if (!reflections.length) {
+        closingList.innerHTML = `<div class="card-subtle" style="grid-column:1 / -1; text-align:center; font-size:12px; color:var(--ink-muted); border-style:dashed;">No closing reflections yet. Invite one response from online and one from the room, plus any final additions!</div>`;
+      } else {
+        closingList.innerHTML = reflections.map(c => {
+          const v1 = c.voicePrimary && HORIZON_META[c.voicePrimary];
+          const v2 = c.voiceSecondary && HORIZON_META[c.voiceSecondary];
+          return `
+            <div class="card-subtle stack-sm">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; font-size:12px;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <strong>${escapeHtml(c.org)}${c.author ? ` · ${escapeHtml(c.author)}` : ''}</strong>
+                  <span class="voice-tag-inline ${c.mode === 'Online' ? 'h3-pill' : ''}" style="${c.mode === 'Room' ? 'border:1px solid var(--border);' : ''}">${c.mode === 'Online' ? 'Online' : 'In-Room'}</span>
+                  ${v1 ? `<span class="voice-tag-inline ${v1.pillClass}">${c.voicePrimary}${v2 ? ` · ${c.voiceSecondary}` : ''}</span>` : ''}
+                </div>
+                ${isFac ? `<button type="button" onclick="deleteClosingReflection('${c.id}')" class="btn btn-sm" aria-label="Delete">&times;</button>` : ''}
+              </div>
+              <p style="font-size:13px; color:var(--ink);">${escapeHtml(c.text)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     const counts = { H1: 0, H2: 0, H3: 0 };
-    (roomState.participants || []).forEach(p => { if (counts[p.first] !== undefined) counts[p.first]++; });
+    const secCounts = { H1: 0, H2: 0, H3: 0 };
+    (roomState.participants || []).forEach(p => {
+      if (counts[p.first] !== undefined) counts[p.first]++;
+      if (secCounts[p.second] !== undefined) secCounts[p.second]++;
+    });
     const topMel = [...(roomState.melItems || [])].sort((a, b) => b.votes - a.votes).slice(0, 5);
     const topNews = [...(roomState.newsItems || [])].sort((a, b) => b.votes - a.votes).slice(0, 4);
     const orgs = roomState.orgs || DEFAULT_ORGS;
@@ -1260,11 +1523,11 @@
 
     $('handoff-summary-grid').innerHTML = `
       <div class="card stack-sm">
-        <div class="seg-eyebrow">1. SteerComm Voice Profile</div>
+        <div class="seg-eyebrow">1. SteerComm Voice Profile (1st / 2nd)</div>
         <div class="grid-3">
-          <div class="card-subtle h1-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H1}</div><div style="font-size:12px;">H1 Stability</div></div>
-          <div class="card-subtle h2-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H2}</div><div style="font-size:12px;">H2 Transition</div></div>
-          <div class="card-subtle h3-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H3}</div><div style="font-size:12px;">H3 Transform</div></div>
+          <div class="card-subtle h1-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H1}</div><div style="font-size:11px;">H1 Primary (${secCounts.H1} 2nd)</div></div>
+          <div class="card-subtle h2-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H2}</div><div style="font-size:11px;">H2 Primary (${secCounts.H2} 2nd)</div></div>
+          <div class="card-subtle h3-pill" style="text-align:center;"><div class="badge-mono" style="font-size:20px; font-weight:800;">${counts.H3}</div><div style="font-size:11px;">H3 Primary (${secCounts.H3} 2nd)</div></div>
         </div>
         <p style="font-size:12px; color:var(--ink-muted);">${roomState.voiceNotes ? escapeHtml(roomState.voiceNotes) : 'No voice balance notes recorded.'}</p>
       </div>
@@ -1273,7 +1536,7 @@
         <div class="seg-eyebrow">2. 2026 MEL Baseline Signals (${roomState.melItems.length})</div>
         ${topMel.length ? topMel.map(m => `
           <div class="card-subtle" style="display:flex; justify-content:space-between; gap:8px; font-size:12px;">
-            <span><strong>[${escapeHtml(m.category.toUpperCase())}]</strong> ${escapeHtml(m.text)} <em style="color:var(--ink-muted);">(${escapeHtml(m.org)})</em></span>
+            <span><strong>[${escapeHtml(m.category.toUpperCase())}]</strong> ${escapeHtml(m.text)} <em style="color:var(--ink-muted);">(${escapeHtml(m.org)}${m.voicePrimary ? ` · ${m.voicePrimary}` : ''})</em></span>
             <span class="badge-mono" style="color:var(--ink-muted);">&#9650;${m.votes}</span>
           </div>
         `).join('') : `<p style="font-size:12px; color:var(--ink-muted);">No baseline signals captured yet.</p>`}
@@ -1289,6 +1552,7 @@
             </div>
             <div class="serif" style="font-size:15px; font-weight:700;">${escapeHtml(n.headline)}</div>
             <div style="font-size:12px; color:var(--ink-muted);">${escapeHtml(n.subhead)}</div>
+            ${n.reiPhRole2030 ? `<div style="font-size:12px; color:var(--ink-muted);"><strong>REI PH 2030:</strong> ${escapeHtml(n.reiPhRole2030)}</div>` : ''}
           </div>
         `).join('') : `<p style="font-size:12px; color:var(--ink-muted);">No 2030 headlines published yet.</p>`}
       </div>
@@ -1298,7 +1562,7 @@
           <div class="seg-eyebrow">4. 2030 Coalition Roles (${mappedRoles.length}/${orgs.length}) &amp; Links (${roomState.orgLinks.length})</div>
           ${mappedRoles.length ? mappedRoles.map(o => {
             const r = roomState.orgRoles[o];
-            return `<div class="card-subtle" style="font-size:12px;"><strong>${escapeHtml(o)} (${r.horizon}):</strong> <span style="color:var(--ink-muted);">${escapeHtml(r.role)}</span></div>`;
+            return `<div class="card-subtle" style="font-size:12px;"><strong>${escapeHtml(o)} (${r.horizon}${r.confirmed ? ' · ✓ Confirmed' : ''}):</strong> <span style="color:var(--ink-muted);">${escapeHtml(r.role)}</span></div>`;
           }).join('') : `<p style="font-size:12px; color:var(--ink-muted);">No organisation roles saved yet.</p>`}
         </div>
         <div class="stack-sm" style="padding-top:12px; border-top:1px solid var(--border);">
@@ -1311,8 +1575,11 @@
     `;
   }
 
+  window.deleteClosingReflection = (id) => postAction({ type: 'DELETE_CLOSING_REFLECTION', id });
+
   function buildMarkdownBrief() {
     const orgs = roomState.orgs || DEFAULT_ORGS;
+    const reflections = roomState.closingReflections || [];
     const lines = [
       `# Three Horizons Visioning: REI PH SteerComm 2027 — Session Handoff (Room ${roomState.code})`,
       '',
@@ -1320,11 +1587,11 @@
       '**Core Guardrail:** Stay Out of Tactics — define destination first; save operations for January',
       '',
       '## Plenary Closing Synthesis',
-      `- **Shared 2030 North Star:** ${(roomState.handoff && roomState.handoff.northStar) || '_Not yet finalized_'}`,
-      `- **Open Questions for January 2027:** ${(roomState.handoff && roomState.handoff.questions) || '_None recorded_'}`,
+      `- **Shared 2030 H3 North Star:** ${(roomState.handoff && roomState.handoff.northStar) || '_Not yet finalized_'}`,
+      `- **Key Bridges & Open Questions for January 2027 (H1 → H3):** ${(roomState.handoff && roomState.handoff.questions) || '_None recorded_'}`,
       '',
       '## 1. Live SteerComm Horizon Voice Log',
-      '| Organisation | Participant | Mode | 1st (Primarily) | 2nd Voice | 3rd (Least) |',
+      '| Organisation | Participant | Mode | Primary (1st) | Secondary (2nd) | 3rd (Least) |',
       '|---|---|---|---|---|---|',
       ...(roomState.participants || []).map(p => `| ${p.org} | ${p.name || '—'} | ${p.mode} | ${p.first || '—'} | ${p.second || '—'} | ${p.third || '—'} |`),
       '',
@@ -1332,18 +1599,18 @@
       '',
       '## 2. H1 Context — 2026 MEL Baseline Scan',
       ...(roomState.melItems.length
-        ? roomState.melItems.map(m => `- **[${m.category.toUpperCase()}]** (${m.org}, ▲${m.votes}): ${m.text}`)
+        ? roomState.melItems.map(m => `- **[${m.category.toUpperCase()}${m.promptKey && MEL_PROMPT_LABELS[m.promptKey] ? ` · ${MEL_PROMPT_LABELS[m.promptKey]}` : ''}]** (${m.org}${m.voicePrimary ? `, Voice: ${m.voicePrimary}${m.voiceSecondary ? `/${m.voiceSecondary}` : ''}` : ''}, ▲${m.votes}): ${m.text}`)
         : ['- _No observations recorded_']),
       '',
       '## 3. 2030 News — Cross-Org Pair Headlines',
       ...(roomState.newsItems.length
-        ? roomState.newsItems.map(n => `### ${n.headline} (${n.horizon}, ★${n.votes})\n- *Pair:* ${n.pair}\n- *What changed:* ${n.subhead}${n.quote ? `\n- *Quote:* ${n.quote}` : ''}`)
+        ? roomState.newsItems.map(n => `### ${n.headline} (${n.horizon}, ★${n.votes})\n- *Pair:* ${n.pair}\n- *What had to happen:* ${n.subhead}${n.reiPhRole2030 ? `\n- *REI PH in 2030:* ${n.reiPhRole2030}` : ''}${n.quote ? `\n- *Quote:* ${n.quote}` : ''}`)
         : ['- _No headlines published_']),
       '',
-      '## 4. Org Puzzle — 2030 Roles & Coalition Links',
+      '## 4. Org Puzzle — Hoped-For 2030 Roles & Collaboration Links',
       ...orgs.map(o => {
         const r = (roomState.orgRoles && roomState.orgRoles[o]) || {};
-        return `- **${o}** (${r.horizon || 'H2'}): ${r.role || '_Not yet defined_'}${r.need ? ` _Needs from partners: ${r.need}_` : ''}`;
+        return `- **${o}** (${r.horizon || 'H2'}${r.confirmed ? ' · Confirmed in Plenary' : ''}): ${r.role || '_Not yet defined_'}${r.need ? ` _Collaboration/Needs: ${r.need}_` : ''}`;
       }),
       '',
       '### Mapped Coalition Links',
@@ -1351,7 +1618,12 @@
         ? roomState.orgLinks.map(l => `- ${l.from} → ${l.to}: ${l.label}`)
         : ['- _No links mapped_']),
       '',
-      '## 5. January 2027 Tactics Parking Lot',
+      '## 5. Closing Reflections & Anything Missing',
+      ...(reflections.length
+        ? reflections.map(c => `- **${c.org}${c.author ? ` (${c.author})` : ''}** [${c.mode}${c.voicePrimary ? ` · ${c.voicePrimary}${c.voiceSecondary ? `/${c.voiceSecondary}` : ''}` : ''}]: ${c.text}`)
+        : ['- _No closing reflections recorded_']),
+      '',
+      '## 6. January 2027 Tactics Parking Lot',
       ...(roomState.parkingLot.length
         ? roomState.parkingLot.map(p => `- **${p.org}:** ${p.text}`)
         : ['- _No tactical items parked_'])
@@ -1401,6 +1673,8 @@
   function openSettingsModal() {
     closeAllOverlays();
     const durs = roomState.durations || {};
+    const preReadEl = $('set-preread-url');
+    if (preReadEl) preReadEl.value = roomState.preReadUrl || '';
     $('set-dur-seg1').value = Math.round((durs.seg1 || 600) / 60);
     $('set-dur-seg2').value = Math.round((durs.seg2 || 600) / 60);
     $('set-dur-seg3').value = Math.round((durs.seg3 || 1800) / 60);
@@ -1416,6 +1690,9 @@
     $('parking-drawer').classList.add('hidden');
     $('share-modal').classList.add('hidden');
     $('settings-modal').classList.add('hidden');
+    const bm = $('broadcast-modal');
+    if (bm) bm.classList.add('hidden');
+    currentBroadcastNewsId = null;
   };
 
   // ==================== MASTER RENDER ====================
@@ -1424,6 +1701,7 @@
     $('live-clients-label').textContent = `${roomState.connectedClients || 1} live`;
     syncOrgSelects();
     renderNavigation();
+    renderVoiceAnchorBar();
     renderTimer();
     renderOverview();
     renderSeg1();
@@ -1527,49 +1805,75 @@
       if (res) showToast(`Generated ${res.pairs.length} cross-voice pairs!`);
     });
 
-    // Segment 2: MEL submit
+    // Segment 2: Guiding questions click-to-tag & MEL submit
+    document.querySelectorAll('.guiding-q-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.guiding-q-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const promptSel = $('mel-prompt');
+        const catSel = $('mel-category');
+        if (promptSel && btn.dataset.prompt) promptSel.value = btn.dataset.prompt;
+        if (catSel && btn.dataset.cat) catSel.value = btn.dataset.cat;
+        $('mel-text').focus();
+      });
+    });
+
     $('form-add-mel').addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = $('mel-text').value.trim();
       if (!text) return;
+      const v = getActiveUserVoice();
       const res = await postAction({
         type: 'ADD_MEL',
         category: $('mel-category').value,
+        promptKey: ($('mel-prompt') && $('mel-prompt').value) || '',
         org: $('mel-org').value,
         author: identity.role === 'facilitator' ? 'Facilitator' : identity.name,
         mode: identity.mode || 'Room',
+        voicePrimary: v.first,
+        voiceSecondary: v.second,
         text
       });
       if (res) {
         $('mel-text').value = '';
-        showToast('Posted 2026 observation to live board.');
+        showToast('Posted 2026 reflection to live board.');
       }
     });
 
-    // Segment 3: 2030 News submit
+    // Segment 3: 2030 News submit & Broadcast modal vote
     $('form-add-news').addEventListener('submit', async (e) => {
       e.preventDefault();
       const headline = $('news-headline').value.trim();
       const subhead = $('news-subhead').value.trim();
       if (!headline || !subhead) return;
+      const reiPhEl = $('news-reiph-role');
       const res = await postAction({
         type: 'ADD_NEWS',
         pair: $('news-pair').value,
         horizon: $('news-horizon').value,
         headline,
         subhead,
+        reiPhRole2030: reiPhEl ? reiPhEl.value.trim() : '',
         quote: $('news-quote').value.trim(),
         author: identity.name || ''
       });
       if (res) {
         $('news-headline').value = '';
         $('news-subhead').value = '';
+        if (reiPhEl) reiPhEl.value = '';
         $('news-quote').value = '';
         showToast('Published 2030 headline!');
       }
     });
 
-    // Segment 4: Org Puzzle save role & add link
+    const bVoteBtn = $('btn-broadcast-vote');
+    if (bVoteBtn) {
+      bVoteBtn.addEventListener('click', () => {
+        if (currentBroadcastNewsId) window.voteNews(currentBroadcastNewsId);
+      });
+    }
+
+    // Segment 4: Org Puzzle save role, plenary confirm & add link
     $('btn-save-org-role').addEventListener('click', async () => {
       const res = await postAction({
         type: 'SAVE_ORG_ROLE',
@@ -1578,8 +1882,19 @@
         role: $('puzzle-org-role').value.trim(),
         need: $('puzzle-org-need').value.trim()
       });
-      if (res) showToast(`Saved 2030 role for ${selectedPuzzleOrg}.`);
+      if (res) showToast(`Saved 2030 puzzle tile for ${selectedPuzzleOrg}.`);
     });
+
+    const confirmOrgBtn = $('btn-confirm-org-role');
+    if (confirmOrgBtn) {
+      confirmOrgBtn.addEventListener('click', async () => {
+        const res = await postAction({ type: 'TOGGLE_ORG_CONFIRMED', org: selectedPuzzleOrg });
+        if (res) {
+          const isConf = res.orgRoles && res.orgRoles[selectedPuzzleOrg] && res.orgRoles[selectedPuzzleOrg].confirmed;
+          showToast(isConf ? `Confirmed ${selectedPuzzleOrg} role in plenary!` : `Unconfirmed ${selectedPuzzleOrg} role.`);
+        }
+      });
+    }
 
     $('form-add-link').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1597,7 +1912,30 @@
       }
     });
 
-    // Segment 5: Handoff save & exports
+    // Segment 5: Closing reflections, Handoff save & exports
+    const closingForm = $('form-add-closing');
+    if (closingForm) {
+      closingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = $('closing-text').value.trim();
+        if (!text) return;
+        const v = getActiveUserVoice();
+        const res = await postAction({
+          type: 'ADD_CLOSING_REFLECTION',
+          org: $('closing-org').value,
+          author: identity.role === 'facilitator' ? 'Facilitator' : identity.name,
+          mode: identity.mode || 'Room',
+          voicePrimary: v.first,
+          voiceSecondary: v.second,
+          text
+        });
+        if (res) {
+          $('closing-text').value = '';
+          showToast('Added closing reflection to shared board.');
+        }
+      });
+    }
+
     $('btn-save-handoff').addEventListener('click', async () => {
       const res = await postAction({
         type: 'UPDATE_HANDOFF',
@@ -1664,6 +2002,7 @@
     // Settings modal save, dry-run & reset
     $('form-session-settings').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const preReadUrl = ($('set-preread-url') && $('set-preread-url').value.trim()) || '';
       const orgs = $('set-orgs-textarea').value.split('\n').map(s => s.trim()).filter(Boolean);
       const durations = {
         seg1: Number($('set-dur-seg1').value) || 10,
@@ -1672,10 +2011,10 @@
         seg4: Number($('set-dur-seg4').value) || 30,
         seg5: Number($('set-dur-seg5').value) || 10
       };
-      const res = await postAction({ type: 'UPDATE_SETTINGS', durations, orgs });
+      const res = await postAction({ type: 'UPDATE_SETTINGS', preReadUrl, durations, orgs });
       if (res) {
         closeAllOverlays();
-        showToast('Updated segment timings and organisations!');
+        showToast('Updated settings, timings, and organisations!');
       }
     });
 

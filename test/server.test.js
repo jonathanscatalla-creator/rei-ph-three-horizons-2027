@@ -150,6 +150,15 @@ test('Full workshop API, facilitator auth, SSE broadcast, and persistence', asyn
       body: JSON.stringify({ type: 'GENERATE_PAIRS' })
     }).then(r => r.json());
     assert.ok(pairSnap.pairs.length >= 1);
+    assert.ok(pairSnap.pairs.some(p => p.members.some(m => m.includes('1st:') && m.includes('2nd:'))));
+
+    // Update settings with H1 pre-read URL
+    const setSnap = await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
+      method: 'POST',
+      headers: facHeaders,
+      body: JSON.stringify({ type: 'UPDATE_SETTINGS', preReadUrl: 'https://docs.google.com/document/d/example-h1' })
+    }).then(r => r.json());
+    assert.equal(setSnap.preReadUrl, 'https://docs.google.com/document/d/example-h1');
 
     const segSnap = await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
       method: 'POST',
@@ -158,11 +167,19 @@ test('Full workshop API, facilitator auth, SSE broadcast, and persistence', asyn
     }).then(r => r.json());
     assert.equal(segSnap.activeSegment, 'seg3');
 
-    // 7. Submit MEL, News, Org Role, Link, Parking, Handoff
+    // 7. Submit MEL (with voice anchor & prompt), News (with REI PH 2030 role), Org Role + Confirm, Parking, Closing Reflection, Handoff
     await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'ADD_MEL', category: 'keep', org: 'ICSC', text: 'Coalition solidarity' })
+      body: JSON.stringify({
+        type: 'ADD_MEL',
+        category: 'keep',
+        promptKey: 'more_of',
+        org: 'ICSC',
+        voicePrimary: 'H2',
+        voiceSecondary: 'H3',
+        text: 'Coalition solidarity'
+      })
     });
     await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
       method: 'POST',
@@ -172,13 +189,32 @@ test('Full workshop API, facilitator auth, SSE broadcast, and persistence', asyn
         pair: 'Table Pair A',
         horizon: 'H3',
         headline: 'Responsible Clean Energy Standard Adopted',
-        subhead: 'Every project co-designed with host communities.'
+        subhead: 'Every project co-designed with host communities.',
+        reiPhRole2030: 'REI PH convened communities, agencies, and developers to co-author national norms.'
       })
     });
     await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'TOGGLE_ORG_CONFIRMED', org: 'The CentRE' })
+    });
+    await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'ADD_PARKING', org: 'BHRRC', text: 'Q1 budget schedule' })
+    });
+    await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'ADD_CLOSING_REFLECTION',
+        org: 'Oxfam Pilipinas',
+        author: 'Mina R.',
+        mode: 'Online',
+        voicePrimary: 'H2',
+        voiceSecondary: 'H3',
+        text: 'Excited to carry our shared H3 co-ownership vision into January 2027.'
+      })
     });
     const finalSnap = await fetch(`${app.baseUrl}/api/rooms/STEER1/actions`, {
       method: 'POST',
@@ -187,8 +223,13 @@ test('Full workshop API, facilitator auth, SSE broadcast, and persistence', asyn
     }).then(r => r.json());
 
     assert.equal(finalSnap.melItems.length, 1);
+    assert.equal(finalSnap.melItems[0].voicePrimary, 'H2');
+    assert.equal(finalSnap.melItems[0].promptKey, 'more_of');
     assert.equal(finalSnap.newsItems.length, 1);
+    assert.ok(finalSnap.newsItems[0].reiPhRole2030.includes('REI PH'));
+    assert.equal(finalSnap.orgRoles['The CentRE'].confirmed, true);
     assert.equal(finalSnap.parkingLot.length, 1);
+    assert.equal(finalSnap.closingReflections.length, 1);
     assert.equal(finalSnap.handoff.northStar, 'Just & nature-positive 2030');
   } finally {
     await app.close();
@@ -199,7 +240,10 @@ test('Full workshop API, facilitator auth, SSE broadcast, and persistence', asyn
   try {
     const persisted = await fetch(`${restarted.baseUrl}/api/rooms/STEER1`).then(r => r.json());
     assert.equal(persisted.activeSegment, 'seg3');
+    assert.equal(persisted.preReadUrl, 'https://docs.google.com/document/d/example-h1');
     assert.equal(persisted.newsItems.length, 1);
+    assert.equal(persisted.closingReflections.length, 1);
+    assert.equal(persisted.orgRoles['The CentRE'].confirmed, true);
     assert.equal(persisted.handoff.northStar, 'Just & nature-positive 2030');
   } finally {
     await restarted.close();
