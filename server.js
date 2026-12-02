@@ -57,7 +57,7 @@ function readJsonBody(req, maxBytes = 64 * 1024) {
   });
 }
 
-function serveStatic(res, reqPathname) {
+function serveStatic(res, reqPathname, headOnly = false) {
   const relPath = reqPathname === '/' ? 'index.html' : reqPathname.replace(/^\/+/, '');
   const fullPath = path.resolve(PUBLIC_DIR, relPath);
   if (!fullPath.startsWith(PUBLIC_DIR)) {
@@ -76,7 +76,7 @@ function serveStatic(res, reqPathname) {
             return;
           }
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(html);
+          res.end(headOnly ? undefined : html);
         });
         return;
       }
@@ -89,7 +89,7 @@ function serveStatic(res, reqPathname) {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300'
     });
-    res.end(content);
+    res.end(headOnly ? undefined : content);
   });
 }
 
@@ -103,7 +103,11 @@ function createAppServer(options = {}) {
     const pathname = url.pathname;
 
     // Health check
-    if (req.method === 'GET' && pathname === '/api/health') {
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/health') {
+      if (req.method === 'HEAD') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        return res.end();
+      }
       return sendJson(res, 200, { ok: true, rooms: store.rooms.size, timestamp: new Date().toISOString() });
     }
 
@@ -182,8 +186,8 @@ function createAppServer(options = {}) {
       }
     }
 
-    if (req.method === 'GET') {
-      return serveStatic(res, pathname);
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      return serveStatic(res, pathname, req.method === 'HEAD');
     }
 
     sendJson(res, 404, { error: 'Not found' });
