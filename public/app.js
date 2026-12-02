@@ -137,24 +137,262 @@
     return new URL(String(relPath).replace(/^\/+/, ''), BASE_URL).toString();
   }
 
+  function localId(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function buildDryRunLocal(orgs) {
+    const list = orgs && orgs.length ? orgs : [...DEFAULT_ORGS];
+    const o = (i) => list[i % list.length];
+    const sampleRoles = [
+      { horizon: 'H3', role: 'Foresight stewardship, coalition convening, and shared ambition synthesis.', need: 'Policy grounding and community realities from partners.' },
+      { horizon: 'H2', role: 'Technical bridge translating spatial evidence and practical transition pathways.', need: 'Shared safeguards criteria and local validation.' },
+      { horizon: 'H3', role: 'Community agency, equity safeguards, and inclusive benefit-sharing advocacy.', need: 'Early project intelligence and coalition alignment.' },
+      { horizon: 'H2', role: 'Energy transition policy architecture and national-to-local governance dialogue.', need: 'Demonstrable models proving responsible RE works at scale.' },
+      { horizon: 'H1', role: 'Just transition social dialogue and durable multi-stakeholder coalition building.', need: 'Clear 2030 narrative connecting clean energy to livelihoods.' },
+      { horizon: 'H1', role: 'Corporate accountability, rights benchmarking, and transparent safeguard norms.', need: 'Shared signals on emerging project and supply-chain risks.' },
+      { horizon: 'H2', role: 'Offshore and marine renewable energy pathways and coastal coexistence learning.', need: 'Community safeguard protocols and domestic policy alignment.' }
+    ];
+    const orgRoles = {};
+    list.forEach((name, idx) => { orgRoles[name] = { ...sampleRoles[idx % sampleRoles.length] }; });
+    const patterns = [['H3', 'H2', 'H1'], ['H2', 'H1', 'H3'], ['H3', 'H1', 'H2'], ['H2', 'H3', 'H1'], ['H1', 'H2', 'H3'], ['H1', 'H3', 'H2'], ['H2', 'H3', 'H1']];
+    return {
+      isDemo: true,
+      participants: list.map((org, idx) => ({
+        id: `demo_p_${idx}`, org, name: `Sample Lead ${idx + 1}`, mode: idx % 2 === 0 ? 'Room' : 'Online',
+        first: patterns[idx % patterns.length][0], second: patterns[idx % patterns.length][1], third: patterns[idx % patterns.length][2]
+      })),
+      voiceNotes: 'Dry-run sample: balanced spread across H1, H2, and H3 voices across In-Room and Online participants.',
+      pairs: [
+        { id: 'dp1', label: 'Table Pair A (In-Room)', mode: 'Room', members: [`${o(0)} (H3)`, `${o(4)} (H1)`] },
+        { id: 'dp2', label: 'Table Pair B (In-Room)', mode: 'Room', members: [`${o(2)} (H3)`, `${o(6)} (H2)`] },
+        { id: 'dp3', label: 'Breakout 1 (Online)', mode: 'Online', members: [`${o(1)} (H2)`, `${o(3)} (H2)`, `${o(5)} (H1)`] }
+      ],
+      melItems: [
+        { id: 'dm1', category: 'keep', org: o(0), author: 'Sample Lead 1', mode: 'Room', text: 'Strong cross-organisation trust and willingness to align around a shared 2030 ambition.', votes: 3 },
+        { id: 'dm2', category: 'friction', org: o(1), author: 'Sample Lead 2', mode: 'Online', text: 'Permitting timelines and fragmented spatial data create avoidable tension around project siting.', votes: 4 },
+        { id: 'dm3', category: 'seed', org: o(2), author: 'Sample Lead 3', mode: 'Room', text: 'Growing local appetite for community-informed siting and nature-positive renewable energy pilots.', votes: 4 }
+      ],
+      newsItems: [
+        { id: 'dn1', pair: `Table Pair A (In-Room): ${o(0)} + ${o(4)}`, horizon: 'H3', headline: 'Philippines Sets Regional Benchmark for Rights-Respecting, Nature-Positive Clean Energy Siting', subhead: 'Open spatial norms co-developed by communities, civil society, and agencies halve project delays while protecting livelihoods.', quote: '"Doing siting right from day one became the fastest way to build clean power."', votes: 5 },
+        { id: 'dn2', pair: `Breakout 1 (Online): ${o(1)} + ${o(3)} + ${o(5)}`, horizon: 'H2', headline: 'Host Provinces & Coastal Communities Co-Design Shared-Benefit Renewable Energy Hubs', subhead: 'Transparent benefit-sharing covenants turn host municipalities into long-term clean energy stewards.', quote: '"Communities moved from being consulted last to shaping the map first."', votes: 4 }
+      ],
+      orgRoles,
+      orgLinks: [
+        { id: 'dl1', from: o(0), to: o(1), label: 'Foresight framing & spatial prototypes' },
+        { id: 'dl2', from: o(2), to: o(1), label: 'Community safeguard & equity validation' },
+        { id: 'dl3', from: o(5), to: o(3), label: 'Rights benchmarks → Policy briefs' },
+        { id: 'dl4', from: o(3), to: o(6), label: 'National grid & offshore policy alignment' },
+        { id: 'dl5', from: o(4), to: o(2), label: 'Just transition social dialogue' }
+      ],
+      parkingLot: [
+        { id: 'dpk1', org: o(0), author: 'Facilitator', text: 'Confirm Q1 2027 operational milestones and budget allocation during the January 2027 strategy meeting.' }
+      ],
+      handoff: {
+        northStar: 'By 2030, the Philippines accelerates clean energy that is visibly fair, community-trusted, and nature-positive.',
+        questions: '1. Which two 2030 breakthroughs require pooled SteerComm energy in 2027? 2. Where do H1 safeguards and H3 innovation need tighter bridges?'
+      }
+    };
+  }
+
+  function applyLocalAction(room, action) {
+    if (!room || !action) return;
+    const remNow = () => computeLiveRemainingSeconds();
+    switch (action.type) {
+      case 'SET_SEGMENT': {
+        room.activeSegment = action.segment;
+        if (!room.timer.running) {
+          const dur = (room.durations && room.durations[action.segment]) || 600;
+          room.timer = { segment: action.segment, durationSeconds: dur, remainingSeconds: dur, running: false, startedAt: null };
+        }
+        break;
+      }
+      case 'TIMER_START': {
+        const rem = remNow();
+        room.timer.remainingSeconds = rem > 0 ? rem : ((room.durations && room.durations[room.timer.segment]) || 600);
+        room.timer.running = true;
+        room.timer.startedAt = Date.now() + clockOffsetMs;
+        break;
+      }
+      case 'TIMER_PAUSE': {
+        room.timer.remainingSeconds = remNow();
+        room.timer.running = false;
+        room.timer.startedAt = null;
+        break;
+      }
+      case 'TIMER_RESET': {
+        const seg = action.segment || room.activeSegment || 'seg1';
+        const dur = (room.durations && room.durations[seg]) || 600;
+        room.timer = { segment: seg, durationSeconds: dur, remainingSeconds: dur, running: false, startedAt: null };
+        break;
+      }
+      case 'TIMER_ADJUST': {
+        const next = Math.max(0, Math.min(10800, remNow() + (Number(action.deltaSeconds) || 0)));
+        room.timer.remainingSeconds = next;
+        room.timer.startedAt = room.timer.running ? (Date.now() + clockOffsetMs) : null;
+        break;
+      }
+      case 'UPDATE_SETTINGS': {
+        if (action.durations) {
+          Object.keys(action.durations).forEach(k => {
+            const mins = Number(action.durations[k]);
+            if (Number.isFinite(mins) && mins >= 1) room.durations[k] = Math.round(mins * 60);
+          });
+          if (!room.timer.running) {
+            const dur = room.durations[room.timer.segment] || 600;
+            room.timer.durationSeconds = dur;
+            room.timer.remainingSeconds = dur;
+          }
+        }
+        if (Array.isArray(action.orgs) && action.orgs.length >= 2) {
+          room.orgs = [...new Set(action.orgs)];
+          room.orgs.forEach(org => {
+            if (!room.orgRoles[org]) room.orgRoles[org] = { horizon: 'H2', role: '', need: '' };
+            if (!room.participants.some(p => p.org === org)) {
+              room.participants.push({ id: localId('p'), org, name: '', mode: 'Online', first: '', second: '', third: '' });
+            }
+          });
+        }
+        break;
+      }
+      case 'SUBMIT_VOICE': {
+        let target = action.id ? room.participants.find(p => p.id === action.id) : null;
+        if (!target && action.name) target = room.participants.find(p => p.org === action.org && p.name.toLowerCase() === action.name.toLowerCase());
+        if (!target) target = room.participants.find(p => p.org === action.org && !p.name);
+        const rec = {
+          org: action.org, name: action.name || '', mode: action.mode === 'Online' ? 'Online' : 'Room',
+          first: action.first || '', second: action.second || '', third: action.third || ''
+        };
+        if (target) Object.assign(target, rec);
+        else room.participants.push({ id: localId('p'), ...rec });
+        break;
+      }
+      case 'ADD_PARTICIPANT_ROW':
+        room.participants.push({ id: localId('p'), org: action.org || 'Guest / Partner', name: action.name || '', mode: action.mode === 'Room' ? 'Room' : 'Online', first: '', second: '', third: '' });
+        break;
+      case 'REMOVE_PARTICIPANT_ROW':
+        if (room.participants.length > 1) room.participants = room.participants.filter(p => p.id !== action.id);
+        break;
+      case 'SET_VOICE_NOTES':
+        room.voiceNotes = action.notes || '';
+        break;
+      case 'GENERATE_PAIRS': {
+        const active = room.participants.filter(p => p.org);
+        const pairs = [];
+        let tIdx = 0; let bIdx = 0;
+        ['Room', 'Online'].forEach(mode => {
+          const list = active.filter(p => p.mode === mode).sort((a, b) => (a.first || 'Z').localeCompare(b.first || 'Z'));
+          const groups = [];
+          while (list.length >= 2) {
+            const first = list.shift();
+            let idx = list.findIndex(x => x.org !== first.org && x.first !== first.first);
+            if (idx === -1) idx = list.findIndex(x => x.org !== first.org);
+            if (idx === -1) idx = list.length - 1;
+            groups.push([first, list.splice(idx, 1)[0]]);
+          }
+          if (list.length === 1) { if (groups.length) groups[groups.length - 1].push(list[0]); else groups.push([list[0]]); }
+          groups.forEach(g => {
+            pairs.push({
+              id: localId('pair'),
+              label: mode === 'Room' ? `Table Pair ${String.fromCharCode(65 + tIdx++)} (In-Room)` : `Breakout ${++bIdx} (Online)`,
+              mode,
+              members: g.map(m => `${m.org}${m.name ? ` · ${m.name}` : ''}${m.first ? ` (${m.first})` : ''}`)
+            });
+          });
+        });
+        room.pairs = pairs;
+        break;
+      }
+      case 'ADD_MEL':
+        room.melItems.unshift({ id: localId('mel'), category: action.category || 'keep', org: action.org || 'SteerComm', author: action.author || '', mode: action.mode || 'Room', text: action.text, votes: 1 });
+        break;
+      case 'VOTE_MEL': {
+        const m = room.melItems.find(x => x.id === action.id);
+        if (m) m.votes += 1;
+        break;
+      }
+      case 'PARK_MEL': {
+        const idx = room.melItems.findIndex(x => x.id === action.id);
+        if (idx !== -1) {
+          const [it] = room.melItems.splice(idx, 1);
+          room.parkingLot.unshift({ id: localId('pk'), org: it.org, author: it.author || 'Facilitator', text: it.text });
+        }
+        break;
+      }
+      case 'DELETE_MEL':
+        room.melItems = room.melItems.filter(x => x.id !== action.id);
+        break;
+      case 'ADD_NEWS':
+        room.newsItems.unshift({ id: localId('news'), pair: action.pair || 'Cross-Org Pair', horizon: action.horizon || 'H3', headline: action.headline, subhead: action.subhead, quote: action.quote || '', votes: 1 });
+        break;
+      case 'VOTE_NEWS': {
+        const n = room.newsItems.find(x => x.id === action.id);
+        if (n) n.votes += 1;
+        break;
+      }
+      case 'DELETE_NEWS':
+        room.newsItems = room.newsItems.filter(x => x.id !== action.id);
+        break;
+      case 'SAVE_ORG_ROLE':
+        room.orgRoles[action.org] = { horizon: action.horizon || 'H2', role: action.role || '', need: action.need || '' };
+        break;
+      case 'ADD_ORG_LINK':
+        room.orgLinks.push({ id: localId('lk'), from: action.from, to: action.to, label: action.label });
+        break;
+      case 'DELETE_ORG_LINK':
+        room.orgLinks = room.orgLinks.filter(l => l.id !== action.id);
+        break;
+      case 'ADD_PARKING':
+        room.parkingLot.unshift({ id: localId('pk'), org: action.org || 'SteerComm', author: action.author || '', text: action.text });
+        break;
+      case 'DELETE_PARKING':
+        room.parkingLot = room.parkingLot.filter(p => p.id !== action.id);
+        break;
+      case 'UPDATE_HANDOFF':
+        room.handoff = { northStar: action.northStar || '', questions: action.questions || '' };
+        break;
+      case 'LOAD_DRY_RUN':
+        Object.assign(room, buildDryRunLocal(room.orgs));
+        break;
+      case 'RESET_ROOM':
+        Object.assign(room, buildInitialLocalState(room.code));
+        break;
+      default:
+        break;
+    }
+  }
+
   async function postAction(action) {
     if (!identity) return null;
+    if (!roomState) roomState = buildInitialLocalState(identity.roomCode);
+
+    // Optimistic local execution so UI responds immediately even if network/proxy blocks POST
+    applyLocalAction(roomState, action);
+    renderAll();
+
     const headers = { 'Content-Type': 'application/json' };
     if (identity.role === 'facilitator' && identity.pin) {
       headers['x-facilitator-pin'] = identity.pin;
     }
-    const res = await fetch(apiUrl(`api/rooms/${encodeURIComponent(identity.roomCode)}/actions`), {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(action)
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      showToast(data.error || 'Action failed');
-      return null;
+    try {
+      const res = await fetch(apiUrl(`api/rooms/${encodeURIComponent(identity.roomCode)}/actions`), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers,
+        body: JSON.stringify(action)
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && Array.isArray(data.participants)) {
+        handleIncomingState(data);
+        return data;
+      }
+      if (!res.ok && data && data.error) {
+        showToast(data.error);
+      }
+    } catch (_) {
+      // Offline / proxy fallback: optimistic local state already rendered cleanly
     }
-    handleIncomingState(data);
-    return data;
+    return roomState;
   }
 
   // ==================== LOBBY LOGIC ====================
@@ -368,33 +606,40 @@
   }
 
   function connectSSE() {
-    if (eventSource) eventSource.close();
+    if (eventSource) {
+      try { eventSource.close(); } catch (_) {}
+      eventSource = null;
+    }
     const code = encodeURIComponent(identity.roomCode);
 
     // Fetch immediate initial snapshot
-    fetch(apiUrl(`api/rooms/${code}`))
-      .then(r => r.json())
+    fetch(apiUrl(`api/rooms/${code}`), { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
       .then(handleIncomingState)
       .catch(() => {});
 
-    eventSource = new EventSource(apiUrl(`api/rooms/${code}/events`));
-    eventSource.addEventListener('state', (ev) => {
-      try {
-        const snapshot = JSON.parse(ev.data);
+    try {
+      eventSource = new EventSource(apiUrl(`api/rooms/${code}/events`));
+      eventSource.addEventListener('state', (ev) => {
+        try {
+          const snapshot = JSON.parse(ev.data);
+          $('live-dot').classList.remove('offline');
+          handleIncomingState(snapshot);
+        } catch (_) {}
+      });
+      eventSource.onopen = () => {
         $('live-dot').classList.remove('offline');
-        handleIncomingState(snapshot);
-      } catch (_) {}
-    });
-    eventSource.onopen = () => {
-      $('live-dot').classList.remove('offline');
-    };
-    eventSource.onerror = () => {
+      };
+      eventSource.onerror = () => {
+        $('live-dot').classList.add('offline');
+      };
+    } catch (_) {
       $('live-dot').classList.add('offline');
-    };
+    }
   }
 
   function handleIncomingState(snapshot) {
-    if (!snapshot) return;
+    if (!snapshot || !Array.isArray(snapshot.participants) || !Array.isArray(snapshot.orgs)) return;
     if (snapshot.serverNow) {
       clockOffsetMs = snapshot.serverNow - Date.now();
     }
