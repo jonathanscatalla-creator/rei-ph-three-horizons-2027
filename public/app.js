@@ -125,13 +125,25 @@
     applyTheme(saved);
   }
 
+  const BASE_URL = (() => {
+    try {
+      const src = document.currentScript && document.currentScript.src;
+      if (src) return new URL('./', src).toString();
+    } catch (_) {}
+    return new URL('./', window.location.href).toString();
+  })();
+
+  function apiUrl(relPath) {
+    return new URL(String(relPath).replace(/^\/+/, ''), BASE_URL).toString();
+  }
+
   async function postAction(action) {
     if (!identity) return null;
     const headers = { 'Content-Type': 'application/json' };
     if (identity.role === 'facilitator' && identity.pin) {
       headers['x-facilitator-pin'] = identity.pin;
     }
-    const res = await fetch(`/api/rooms/${encodeURIComponent(identity.roomCode)}/actions`, {
+    const res = await fetch(apiUrl(`api/rooms/${encodeURIComponent(identity.roomCode)}/actions`), {
       method: 'POST',
       headers,
       body: JSON.stringify(action)
@@ -163,7 +175,7 @@
       $('join-room').value = code;
       $('fac-room').value = code;
       // Fetch custom org list if room already exists
-      fetch(`/api/rooms/${encodeURIComponent(code)}`)
+      fetch(apiUrl(`api/rooms/${encodeURIComponent(code)}`))
         .then(r => r.ok ? r.json() : null)
         .then(data => { if (data && Array.isArray(data.orgs)) populateLobbyOrgs(data.orgs); })
         .catch(() => {});
@@ -198,11 +210,19 @@
 
     $('form-join-participant').addEventListener('submit', (e) => {
       e.preventDefault();
+      const errEl = $('join-error');
+      if (errEl) errEl.classList.add('hidden');
       const roomCode = normalizeCode($('join-room').value);
       const name = $('join-name').value.trim();
       let org = $('join-org').value;
       if (org === '__custom__') org = $('join-custom-org').value.trim() || 'Guest / Partner';
-      if (!name) return;
+      if (!name) {
+        if (errEl) {
+          errEl.textContent = 'Please enter your name to join.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
       enterSession({ role: 'participant', roomCode, name, org, mode: selectedJoinMode });
     });
 
@@ -214,7 +234,7 @@
       errEl.classList.add('hidden');
 
       try {
-        const res = await fetch('/api/auth/facilitator', {
+        const res = await fetch(apiUrl('api/auth/facilitator'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pin })
@@ -246,9 +266,11 @@
     identity = idObj;
     try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(identity)); } catch (_) {}
 
-    // Keep clean room query param in browser URL
-    const nextUrl = `${window.location.pathname}?room=${encodeURIComponent(identity.roomCode)}`;
-    window.history.replaceState({}, '', nextUrl);
+    // Keep clean room query param in browser URL (ignore if restricted by iframe sandbox)
+    try {
+      const nextUrl = `${window.location.pathname}?room=${encodeURIComponent(identity.roomCode)}`;
+      window.history.replaceState({}, '', nextUrl);
+    } catch (_) {}
 
     $('lobby-screen').classList.add('hidden');
     $('app-shell').classList.remove('hidden');
@@ -289,12 +311,12 @@
     const code = encodeURIComponent(identity.roomCode);
 
     // Fetch immediate initial snapshot
-    fetch(`/api/rooms/${code}`)
+    fetch(apiUrl(`api/rooms/${code}`))
       .then(r => r.json())
       .then(handleIncomingState)
       .catch(() => {});
 
-    eventSource = new EventSource(`/api/rooms/${code}/events`);
+    eventSource = new EventSource(apiUrl(`api/rooms/${code}/events`));
     eventSource.addEventListener('state', (ev) => {
       try {
         const snapshot = JSON.parse(ev.data);
@@ -1062,10 +1084,10 @@
 
   function openShareModal() {
     closeAllOverlays();
-    const joinUrl = `${window.location.origin}/?room=${encodeURIComponent(identity.roomCode)}`;
+    const joinUrl = `${BASE_URL}?room=${encodeURIComponent(identity.roomCode)}`;
     $('share-room-code').textContent = identity.roomCode;
     $('share-join-url').value = joinUrl;
-    $('qr-container').innerHTML = `<img src="/api/qr?text=${encodeURIComponent(joinUrl)}" alt="QR code to join room ${escapeHtml(identity.roomCode)}" />`;
+    $('qr-container').innerHTML = `<img src="${apiUrl(`api/qr?text=${encodeURIComponent(joinUrl)}`)}" alt="QR code to join room ${escapeHtml(identity.roomCode)}" />`;
     $('modal-backdrop').classList.remove('hidden');
     $('share-modal').classList.remove('hidden');
   }

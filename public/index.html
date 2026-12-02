@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Three Horizons Visioning: REI PH SteerComm 2027</title>
   <meta name="description" content="Real-time hybrid strategic foresight workshop app for Responsible Energy Initiative Philippines — Three Horizons Visioning: SteerComm 2027." />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- ==================== LOBBY / ENTRY SCREEN ==================== -->
@@ -40,7 +40,16 @@
           </div>
           <div>
             <label for="join-org" class="field-label">Organisation</label>
-            <select id="join-org" class="select"></select>
+            <select id="join-org" class="select">
+              <option value="Forum for the Future">Forum for the Future</option>
+              <option value="The CentRE">The CentRE</option>
+              <option value="Oxfam Pilipinas">Oxfam Pilipinas</option>
+              <option value="ICSC">ICSC</option>
+              <option value="FES Philippines">FES Philippines</option>
+              <option value="BHRRC">BHRRC</option>
+              <option value="Ocean Energy Pathway">Ocean Energy Pathway</option>
+              <option value="__custom__">Other / Guest Organisation...</option>
+            </select>
           </div>
           <div id="join-custom-org-wrap" class="hidden">
             <label for="join-custom-org" class="field-label">Custom Organisation Name</label>
@@ -53,6 +62,7 @@
               <button type="button" id="join-mode-online" class="mode-opt" data-mode="Online">Online (Zoom)</button>
             </div>
           </div>
+          <div id="join-error" class="hidden" style="color:var(--h1); font-size:12px; font-weight:600;"></div>
           <button type="submit" class="btn btn-primary btn-lg">Join Live Session Board</button>
         </form>
 
@@ -814,6 +824,6 @@
 
   <div id="toast" class="toast hidden no-print"></div>
 
-  <script src="/app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

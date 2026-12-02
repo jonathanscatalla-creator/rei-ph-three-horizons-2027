@@ -102,6 +102,19 @@ function createAppServer(options = {}) {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
 
+    if (pathname !== '/api/health') {
+      console.log(`[http] ${req.method} ${pathname}`);
+    }
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, x-facilitator-pin'
+      });
+      return res.end();
+    }
+
     // Health check
     if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/health') {
       if (req.method === 'HEAD') {
