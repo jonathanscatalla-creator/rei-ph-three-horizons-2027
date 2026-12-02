@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three Horizons Visioning: REI PH SteerComm 2027</title>
+  <meta name="description" content="Real-time hybrid strategic foresight workshop app for Responsible Energy Initiative Philippines — Three Horizons Visioning: SteerComm 2027." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ==================== LOBBY / ENTRY SCREEN ==================== -->
+  <section id="lobby-screen" class="lobby-wrap">
+    <div class="lobby-card">
+      <div class="lobby-hero">
+        <div class="lobby-eyebrow">Responsible Energy Initiative Philippines</div>
+        <h1>Three Horizons Visioning: SteerComm 2027</h1>
+        <p>Hybrid Strategic Foresight Session &middot; 90 Minutes &middot; One Room, One Shared Board</p>
+        <div class="lobby-accent-bar"></div>
+      </div>
+
+      <div class="lobby-tabs" role="tablist" aria-label="Choose session role">
+        <button id="lobby-tab-participant" type="button" role="tab" aria-selected="true" class="lobby-tab active">
+          Join as Participant
+        </button>
+        <button id="lobby-tab-facilitator" type="button" role="tab" aria-selected="false" class="lobby-tab">
+          Facilitator / Plenary Board
+        </button>
+      </div>
+
+      <div class="lobby-body">
+        <!-- Participant Join Form -->
+        <form id="form-join-participant" class="stack-md">
+          <div>
+            <label for="join-room" class="field-label">Session Room Code</label>
+            <input id="join-room" type="text" class="input badge-mono" value="REI2027" required maxlength="20" placeholder="e.g., REI2027" />
+          </div>
+          <div>
+            <label for="join-name" class="field-label">Your Name</label>
+            <input id="join-name" type="text" class="input" required maxlength="60" placeholder="e.g., Mina R." />
+          </div>
+          <div>
+            <label for="join-org" class="field-label">Organisation</label>
+            <select id="join-org" class="select"></select>
+          </div>
+          <div id="join-custom-org-wrap" class="hidden">
+            <label for="join-custom-org" class="field-label">Custom Organisation Name</label>
+            <input id="join-custom-org" type="text" class="input" maxlength="80" placeholder="Enter your organisation..." />
+          </div>
+          <div>
+            <span class="field-label">How are you joining today?</span>
+            <div class="mode-toggle">
+              <button type="button" id="join-mode-room" class="mode-opt active" data-mode="Room">In-Room (Manila)</button>
+              <button type="button" id="join-mode-online" class="mode-opt" data-mode="Online">Online (Zoom)</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Join Live Session Board</button>
+        </form>
+
+        <!-- Facilitator Launch Form -->
+        <form id="form-join-facilitator" class="stack-md hidden">
+          <div>
+            <label for="fac-room" class="field-label">Session Room Code</label>
+            <input id="fac-room" type="text" class="input badge-mono" value="REI2027" required maxlength="20" placeholder="e.g., REI2027" />
+          </div>
+          <div>
+            <label for="fac-pin" class="field-label">Facilitator Passcode</label>
+            <input id="fac-pin" type="password" class="input badge-mono" value="2027" required placeholder="Default: 2027" />
+            <p style="font-size:12px; color:var(--ink-muted); margin-top:5px;">
+              Unlocks plenary segment pacing, live timer control, QR sharing, pairing, and session settings.
+            </p>
+          </div>
+          <div id="fac-error" class="hidden" style="color:var(--h1); font-size:12px; font-weight:600;"></div>
+          <button type="submit" class="btn btn-navy btn-lg">Launch Facilitator &amp; Plenary Board</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN LIVE WORKSHOP APP ==================== -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar no-print">
+      <div class="container">
+        <div class="topbar-row">
+          <div class="brand-block">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round">
+                <path d="M3 7c5 0 7 4 10 8s5 4 8 4" stroke="#E11D48"/>
+                <path d="M3 16c4 0 6-9 9-9s5 9 9 9" stroke="#F59E0B"/>
+                <path d="M3 19c5 0 8-2 11-6s4-6 7-6" stroke="#38BDF8"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="brand-eyebrow">REI Philippines &middot; Room <span id="hdr-room-code" class="badge-mono">REI2027</span></div>
+              <div class="brand-title serif">Three Horizons: SteerComm 2027</div>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <!-- Live Presence -->
+            <div class="live-chip" title="Real-time sync status">
+              <span id="live-dot" class="live-dot"></span>
+              <span id="live-clients-label" class="badge-mono">1 live</span>
+            </div>
+
+            <!-- Synchronized Segment Timer -->
+            <div class="timer-pill">
+              <span id="timer-seg-label" style="font-size:12px; color:var(--ink-muted);">Seg 1</span>
+              <span id="timer-display" class="timer-time">10:00</span>
+              <span id="fac-timer-controls" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+                <button id="btn-timer-toggle" type="button" class="btn btn-primary btn-sm">Start</button>
+                <button id="btn-timer-plus2" type="button" class="btn btn-sm" title="Add 2 minutes">+2m</button>
+                <button id="btn-timer-reset" type="button" class="btn btn-sm" title="Reset segment timer">&#8634;</button>
+              </span>
+            </div>
+
+            <!-- Tactics Parking Lot -->
+            <button id="btn-open-parking" type="button" class="btn btn-sm">
+              <span>Tactics Lot</span>
+              <span id="parking-badge" class="pill h3-pill badge-mono" style="padding:1px 7px;">0</span>
+            </button>
+
+            <!-- Facilitator-only Controls -->
+            <button id="btn-open-share" type="button" class="btn btn-primary btn-sm hidden">Share / QR</button>
+            <button id="btn-open-settings" type="button" class="btn btn-sm hidden">Settings</button>
+
+            <!-- Theme + Role Switch -->
+            <button id="btn-toggle-theme" type="button" class="btn btn-sm" title="Toggle light/dark theme" aria-label="Toggle theme">&#9788;</button>
+            <button id="btn-switch-role" type="button" class="btn btn-sm" title="Switch role or room">
+              <span id="role-badge-text">Participant</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 90-Minute Run of Show Navigation -->
+        <nav class="nav-strip" aria-label="Workshop segments">
+          <button data-tab="overview" class="nav-tab active" type="button">
+            <span>Framework &amp; Brief</span>
+          </button>
+          <button data-tab="seg1" class="nav-tab" type="button">
+            <span id="nav-dur-seg1" class="badge-mono">10m</span>
+            <span>1. Check-In Voices</span>
+          </button>
+          <button data-tab="seg2" class="nav-tab" type="button">
+            <span id="nav-dur-seg2" class="badge-mono">10m</span>
+            <span>2. H1 Context</span>
+          </button>
+          <button data-tab="seg3" class="nav-tab" type="button">
+            <span id="nav-dur-seg3" class="badge-mono">30m</span>
+            <span>3. 2030 News</span>
+          </button>
+          <button data-tab="seg4" class="nav-tab" type="button">
+            <span id="nav-dur-seg4" class="badge-mono">30m</span>
+            <span>4. Org Puzzle</span>
+          </button>
+          <button data-tab="seg5" class="nav-tab" type="button">
+            <span id="nav-dur-seg5" class="badge-mono">10m</span>
+            <span>5. Jan 2027 Handoff</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Participant Pacing Sync Banner -->
+    <div id="participant-sync-banner" class="sync-banner hidden no-print">
+      <div class="container sync-banner-inner">
+        <span id="participant-sync-text"></span>
+        <button id="btn-snap-facilitator" type="button" class="btn btn-primary btn-sm">Jump to Live Segment</button>
+      </div>
+    </div>
+
+    <main class="container main-workspace stack-lg">
+      <!-- Facilitator-only Segment Cue Card -->
+      <div id="facilitator-cue-box" class="facilitator-cue hidden no-print">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="facilitator-cue-title">Facilitator Cue &middot; Hybrid Pacing Prompt</div>
+          <button id="btn-toggle-cue" type="button" class="btn btn-sm" style="padding:2px 8px;">Hide</button>
+        </div>
+        <div id="facilitator-cue-body"></div>
+      </div>
+
+      <!-- ==================== TAB 0: OVERVIEW & FRAMEWORK ==================== -->
+      <section id="panel-overview" class="tab-panel stack-lg">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="lobby-eyebrow">Responsible Energy Initiative Philippines</div>
+            <h2>Three Horizons Visioning: SteerComm 2027</h2>
+            <p>Hybrid Strategic Foresight Session &middot; <span id="hero-total-mins">90</span> Minutes &middot; One Room, One Shared Board</p>
+            <div class="lobby-accent-bar"></div>
+          </div>
+          <div class="hero-guardrails">
+            <div class="guardrail-box">
+              <div class="guardrail-bar" style="background:var(--blue);"></div>
+              <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--blue); margin-bottom:4px;">Primary Aim</div>
+              <h3 style="font-size:20px;">Shared 2030 Ambition</h3>
+              <p style="color:var(--ink-muted); margin-top:6px;">Playful foresight space preparing January 2027 strategy.</p>
+            </div>
+            <div class="guardrail-box">
+              <div class="guardrail-bar" style="background:var(--lime);"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--lime-ink);">Core Guardrail</span>
+                <button type="button" onclick="openParkingDrawer()" class="btn btn-sm">Open Tactics Lot &rarr;</button>
+              </div>
+              <h3 style="font-size:20px;">Stay Out of Tactics</h3>
+              <p style="color:var(--ink-muted); margin-top:6px;">Define destination first; save operations for January.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Three Horizons Framework (Slide 2) -->
+        <div class="card stack-md">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+            <div>
+              <h3 style="font-size:22px;">The Three Horizons Framework</h3>
+              <p style="color:var(--ink-muted); font-size:13px; margin-top:3px;">Click any horizon curve or pill to inspect its strategic role and live voice counts.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="hf-btn-all" onclick="focusHorizon('all')" class="btn btn-primary btn-sm">All Horizons</button>
+              <button type="button" id="hf-btn-H1" onclick="focusHorizon('H1')" class="btn btn-sm h1-pill">H1 &middot; Now</button>
+              <button type="button" id="hf-btn-H2" onclick="focusHorizon('H2')" class="btn btn-sm h2-pill">H2 &middot; Near Future</button>
+              <button type="button" id="hf-btn-H3" onclick="focusHorizon('H3')" class="btn btn-sm h3-pill">H3 &middot; Far Future</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll">
+            <svg id="three-horizons-svg" viewBox="0 0 920 340" style="width:100%; min-width:620px; height:auto; display:block;" role="img" aria-label="Three Horizons Framework diagram">
+              <defs>
+                <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arrow-h1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#E11D48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arrow-h3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+
+              <g style="cursor:pointer;" onclick="focusHorizon('H1')">
+                <text x="64" y="34" fill="#E11D48" font-size="14" font-weight="700" font-family="Georgia, serif">HORIZON 1: NOW</text>
+                <text x="64" y="54" fill="var(--ink-muted)" font-size="12">Business as usual &amp; elements to keep</text>
+              </g>
+              <g style="cursor:pointer;" onclick="focusHorizon('H2')">
+                <text x="460" y="34" text-anchor="middle" fill="#D97706" font-size="14" font-weight="700" font-family="Georgia, serif">HORIZON 2: NEAR FUTURE</text>
+                <text x="460" y="54" text-anchor="middle" fill="var(--ink-muted)" font-size="12">Emerging innovations &amp; transition space</text>
+              </g>
+              <g style="cursor:pointer;" onclick="focusHorizon('H3')">
+                <text x="856" y="34" text-anchor="end" fill="#0284C7" font-size="14" font-weight="700" font-family="Georgia, serif">HORIZON 3: FAR FUTURE</text>
+                <text x="856" y="54" text-anchor="end" fill="var(--ink-muted)" font-size="12">Seeds of change &amp; new paradigms</text>
+              </g>
+
+              <line x1="330" y1="84" x2="330" y2="296" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="7 7"/>
+              <line x1="600" y1="84" x2="600" y2="296" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="7 7"/>
+
+              <line x1="64" y1="82" x2="64" y2="300" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="64" y1="300" x2="862" y2="300" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow-axis)"/>
+              <text x="44" y="192" text-anchor="middle" fill="var(--ink-muted)" font-size="12" transform="rotate(-90 44 192)">System Fit</text>
+              <text x="860" y="324" text-anchor="end" fill="var(--ink-muted)" font-size="12">Time (2026 &rarr; 2030+)</text>
+
+              <path id="curve-H1" class="horizon-curve" onclick="focusHorizon('H1')"
+                d="M 80 144 C 210 118, 325 148, 460 220 C 575 280, 680 282, 836 282"
+                fill="none" stroke="#E11D48" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrow-h1)"/>
+              <path id="curve-H2" class="horizon-curve" onclick="focusHorizon('H2')"
+                d="M 168 250 C 285 250, 345 116, 465 116 C 585 116, 635 250, 756 250"
+                fill="none" stroke="#D97706" stroke-width="5.5" stroke-linecap="round"/>
+              <path id="curve-H3" class="horizon-curve" onclick="focusHorizon('H3')"
+                d="M 92 280 C 260 280, 390 274, 495 220 C 600 166, 680 128, 830 130"
+                fill="none" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round" marker-end="url(#arrow-h3)"/>
+
+              <g style="cursor:pointer;" onclick="focusHorizon('H1')">
+                <rect x="94" y="156" width="136" height="28" rx="14" fill="var(--surface)" stroke="#E11D48" stroke-width="1.5"/>
+                <text id="svg-stat-H1" x="162" y="175" text-anchor="middle" fill="#E11D48" font-size="12" font-weight="700">H1: 0 primary</text>
+              </g>
+              <g style="cursor:pointer;" onclick="focusHorizon('H2')">
+                <rect x="397" y="132" width="136" height="28" rx="14" fill="var(--surface)" stroke="#D97706" stroke-width="1.5"/>
+                <text id="svg-stat-H2" x="465" y="151" text-anchor="middle" fill="#D97706" font-size="12" font-weight="700">H2: 0 primary</text>
+              </g>
+              <g style="cursor:pointer;" onclick="focusHorizon('H3')">
+                <rect x="688" y="146" width="136" height="28" rx="14" fill="var(--surface)" stroke="#0284C7" stroke-width="1.5"/>
+                <text id="svg-stat-H3" x="756" y="165" text-anchor="middle" fill="#0284C7" font-size="12" font-weight="700">H3: 0 primary</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="horizon-detail-box" class="card-subtle"></div>
+        </div>
+
+        <!-- Run of Show (Slide 6) -->
+        <div class="card stack-md">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:20px;">90-Minute Hybrid Run of Show</h3>
+            <span style="font-size:12px; color:var(--ink-muted);">Select any segment to open it</span>
+          </div>
+          <div class="grid-5" id="run-of-show-grid"></div>
+        </div>
+
+        <!-- One Room, One Shared Board (Slide 7) -->
+        <div class="card stack-md">
+          <h3 style="font-size:20px;">One Room, One Shared Board</h3>
+          <div class="grid-3">
+            <div class="card-subtle">
+              <div style="font-weight:700; font-family:var(--font-serif); font-size:16px; margin-bottom:4px;">In-Room Voices</div>
+              <p style="font-size:13px; color:var(--ink-muted);">Table pairs &amp; single room audio in plenary.</p>
+            </div>
+            <div class="card-subtle">
+              <div style="font-weight:700; font-family:var(--font-serif); font-size:16px; margin-bottom:4px;">Online Voices</div>
+              <p style="font-size:13px; color:var(--ink-muted);">Breakout rooms, chat, and equal plenary airtime.</p>
+            </div>
+            <div class="card-subtle">
+              <div style="font-weight:700; font-family:var(--font-serif); font-size:16px; margin-bottom:4px;">Shared Record</div>
+              <p style="font-size:13px; color:var(--ink-muted);">All inputs saved directly for January 2027.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEGMENT 1: THREE HORIZON VOICES ==================== -->
+      <section id="panel-seg1" class="tab-panel hidden stack-lg">
+        <div class="seg-header">
+          <div>
+            <div class="seg-eyebrow">Segment 1 &middot; <span id="seg1-dur-text">10</span> Minutes</div>
+            <h2>The Three Horizon Voices</h2>
+            <p class="seg-subtitle">Rank your natural instinct: <strong>Primarily H_, Second H_, Least H_</strong>. Submit from your device or record directly on the live SteerComm log.</p>
+          </div>
+          <button type="button" onclick="navigateSegment('seg2')" class="btn btn-primary">Next: H1 Context &rarr;</button>
+        </div>
+
+        <!-- Three Voice Cards (Slide 3) -->
+        <div class="grid-3">
+          <div class="card stack-sm">
+            <span class="pill h1-pill">H1 &middot; Voice of Stability</span>
+            <h3 style="font-size:20px;">Keep Lights On</h3>
+            <p style="color:var(--ink-muted); font-size:13px;">Protects core operations, reliability, and present commitments.</p>
+          </div>
+          <div class="card stack-sm">
+            <span class="pill h2-pill">H2 &middot; Voice of Transition</span>
+            <h3 style="font-size:20px;">Build Bridges</h3>
+            <p style="color:var(--ink-muted); font-size:13px;">Asks how we practically make bold goals happen.</p>
+          </div>
+          <div class="card stack-sm">
+            <span class="pill h3-pill">H3 &middot; Voice of Transformation</span>
+            <h3 style="font-size:20px;">Imagine Futures</h3>
+            <p style="color:var(--ink-muted); font-size:13px;">Champions bold ideas and systemic paradigm shifts.</p>
+          </div>
+        </div>
+
+        <!-- Mobile-Friendly Participant Voice Submission Card -->
+        <div class="card stack-md" id="my-voice-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <h3 style="font-size:18px;">Submit Your Horizon Voice Ranking</h3>
+              <p style="font-size:12px; color:var(--ink-muted);">Tap your 1st and 2nd instinct below (3rd auto-fills). Updates the plenary log instantly for everyone.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <code id="my-voice-preview" class="card-subtle badge-mono" style="padding:5px 10px; font-size:12px;">"Primarily H3, Second H2, Least H1"</code>
+              <button id="btn-copy-chat-line" type="button" class="btn btn-sm">Copy for Chat</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label for="mv-org" class="field-label">Organisation</label>
+              <select id="mv-org" class="select org-select"></select>
+            </div>
+            <div>
+              <label for="mv-name" class="field-label">Your Name</label>
+              <input id="mv-name" type="text" class="input" placeholder="e.g., Mina R." />
+            </div>
+            <div>
+              <label for="mv-mode" class="field-label">Attendance Mode</label>
+              <select id="mv-mode" class="select">
+                <option value="Room">In-Room</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <span class="field-label">1st (Primarily)</span>
+              <div class="rank-row" id="rank-group-first">
+                <button type="button" class="rank-choice" data-rank="first" data-h="H1">H1</button>
+                <button type="button" class="rank-choice" data-rank="first" data-h="H2">H2</button>
+                <button type="button" class="rank-choice" data-rank="first" data-h="H3">H3</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">2nd Voice</span>
+              <div class="rank-row" id="rank-group-second">
+                <button type="button" class="rank-choice" data-rank="second" data-h="H1">H1</button>
+                <button type="button" class="rank-choice" data-rank="second" data-h="H2">H2</button>
+                <button type="button" class="rank-choice" data-rank="second" data-h="H3">H3</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">3rd (Least)</span>
+              <div class="rank-row" id="rank-group-third">
+                <button type="button" class="rank-choice" data-rank="third" data-h="H1">H1</button>
+                <button type="button" class="rank-choice" data-rank="third" data-h="H2">H2</button>
+                <button type="button" class="rank-choice" data-rank="third" data-h="H3">H3</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btn-submit-my-voice" type="button" class="btn btn-primary">Save My Voice to Live Board</button>
+          </div>
+        </div>
+
+        <!-- Live SteerComm Horizon Voice Log (Slide 4) -->
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div style="padding:16px 20px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <h3 style="font-size:20px;">Live SteerComm Horizon Voice Log</h3>
+              <p style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Updates live across every connected device as participants check in.</p>
+            </div>
+            <button id="btn-add-voice-row" type="button" class="btn btn-sm">+ Add Row</button>
+          </div>
+          <div class="table-wrap">
+            <table class="voice-table">
+              <thead>
+                <tr>
+                  <th>Organisation</th>
+                  <th>Participant</th>
+                  <th>Mode</th>
+                  <th style="color:#72d600;">1st (Primarily)</th>
+                  <th>2nd Voice</th>
+                  <th>3rd (Least)</th>
+                  <th style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="voice-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Voice Balance + Cross-Voice Pairs -->
+        <div class="grid-2">
+          <div class="card stack-md">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h3 style="font-size:18px;">Voice Balance Check</h3>
+              <span id="hybrid-split-badge" class="badge-mono" style="font-size:12px; color:var(--ink-muted);"></span>
+            </div>
+            <div id="voice-balance-bars" class="stack-sm"></div>
+            <div id="voice-blindspot-alert" class="card-subtle" style="font-size:12px;"></div>
+            <div>
+              <label for="voice-balance-notes" class="field-label">Balance Notes (distribution &amp; blind spots)</label>
+              <textarea id="voice-balance-notes" class="textarea" rows="2" placeholder="Note room/online distribution & blind spots here to inform cross-voice pairs..."></textarea>
+            </div>
+          </div>
+
+          <div class="card stack-md">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h3 style="font-size:18px;">Cross-Voice &amp; Cross-Org Pairs</h3>
+                <p style="font-size:12px; color:var(--ink-muted);">Matches different organisations &amp; complementary voices for Segment 3.</p>
+              </div>
+              <button id="btn-generate-pairs" type="button" class="btn btn-primary btn-sm hidden">Auto-Pair Now</button>
+            </div>
+            <div id="pairs-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEGMENT 2: H1 CONTEXT (2026 MEL SCAN) ==================== -->
+      <section id="panel-seg2" class="tab-panel hidden stack-lg">
+        <div class="seg-header">
+          <div>
+            <div class="seg-eyebrow">Segment 2 &middot; <span id="seg2-dur-text">10</span> Minutes</div>
+            <h2>H1 Context: 2026 MEL Baseline Scan</h2>
+            <p class="seg-subtitle">Capture what is working today that we must protect, where current systems are hitting friction, and early signals of 2030 already visible in 2026.</p>
+          </div>
+          <button type="button" onclick="navigateSegment('seg3')" class="btn btn-primary">Next: 2030 News &rarr;</button>
+        </div>
+
+        <form id="form-add-mel" class="card stack-sm">
+          <div class="grid-3">
+            <div style="grid-column: span 1;">
+              <label for="mel-category" class="field-label">Horizon Lens</label>
+              <select id="mel-category" class="select">
+                <option value="keep">H1 Keep — Strengths to Protect</option>
+                <option value="friction">H1 Friction — Stressors &amp; Gaps</option>
+                <option value="seed">H3 Seeds — Pockets of Future in 2026</option>
+              </select>
+            </div>
+            <div>
+              <label for="mel-org" class="field-label">Organisation</label>
+              <select id="mel-org" class="select org-select"></select>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Post to Shared Board</button>
+            </div>
+          </div>
+          <div>
+            <label for="mel-text" class="field-label">2026 Baseline Signal or Observation</label>
+            <input id="mel-text" type="text" class="input" required maxlength="400" placeholder="Share a grounded 2026 observation (strength to keep, current friction, or early signal)..." />
+          </div>
+        </form>
+
+        <div class="grid-3">
+          <div class="card stack-md">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span class="pill h1-pill">H1 KEEP</span>
+                <h3 style="font-size:18px; margin-top:6px;">Elements to Protect</h3>
+              </div>
+              <span id="count-mel-keep" class="badge-mono" style="color:var(--ink-muted);">0</span>
+            </div>
+            <div id="mel-col-keep" class="stack-sm"></div>
+          </div>
+          <div class="card stack-md">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span class="pill h2-pill">H1 FRICTION</span>
+                <h3 style="font-size:18px; margin-top:6px;">Stressors &amp; Gaps</h3>
+              </div>
+              <span id="count-mel-friction" class="badge-mono" style="color:var(--ink-muted);">0</span>
+            </div>
+            <div id="mel-col-friction" class="stack-sm"></div>
+          </div>
+          <div class="card stack-md">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span class="pill h3-pill">H3 SEEDS</span>
+                <h3 style="font-size:18px; margin-top:6px;">Pockets of the Future</h3>
+              </div>
+              <span id="count-mel-seed" class="badge-mono" style="color:var(--ink-muted);">0</span>
+            </div>
+            <div id="mel-col-seed" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEGMENT 3: 2030 NEWS HEADLINES ==================== -->
+      <section id="panel-seg3" class="tab-panel hidden stack-lg">
+        <div class="seg-header">
+          <div>
+            <div class="seg-eyebrow">Segment 3 &middot; <span id="seg3-dur-text">30</span> Minutes</div>
+            <h2>2030 News: Cross-Org Pair Headlines</h2>
+            <p class="seg-subtitle">Fast-forward to 2030. With your cross-org pair, publish the front-page breakthrough story describing what visibly changed across the Philippine energy landscape.</p>
+          </div>
+          <button type="button" onclick="navigateSegment('seg4')" class="btn btn-primary">Next: Org Puzzle &rarr;</button>
+        </div>
+
+        <form id="form-add-news" class="card stack-md">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <h3 style="font-size:18px;">Publish a 2030 Front-Page Dispatch</h3>
+            <span class="pill" style="background:rgba(114,214,0,0.16); color:var(--lime-ink);">Guardrail: Describe 2030 outcomes, not 2027 project tasks</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="news-pair" class="field-label">Cross-Org Pair / Group</label>
+              <select id="news-pair" class="select"></select>
+            </div>
+            <div>
+              <label for="news-horizon" class="field-label">Primary Horizon Energy</label>
+              <select id="news-horizon" class="select">
+                <option value="H3">H3 &middot; Systemic Paradigm Shift</option>
+                <option value="H2">H2 &middot; Breakthrough Bridge / Innovation</option>
+                <option value="H1">H1 &middot; Protected Stability Foundation</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="news-headline" class="field-label">2030 Front-Page Headline</label>
+            <input id="news-headline" type="text" class="input" required maxlength="240" placeholder="e.g., Philippines Mandates Community-Verified Ecological Siting Across All Clean Energy Corridors" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="news-subhead" class="field-label">Subhead — What visibly changed by 2030?</label>
+              <input id="news-subhead" type="text" class="input" required maxlength="500" placeholder="Describe the concrete lived shift for communities, ecosystems, and grid planners..." />
+            </div>
+            <div>
+              <label for="news-quote" class="field-label">2030 Stakeholder Quote (Optional)</label>
+              <input id="news-quote" type="text" class="input" maxlength="260" placeholder="e.g., 'Communities shaped the map before a single permit was signed.'" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Publish to 2030 Chronicle</button>
+          </div>
+        </form>
+
+        <div class="stack-md">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <h3 style="font-size:20px;">The 2030 Transition Chronicle <span id="news-count-label" style="font-size:13px; color:var(--ink-muted); font-family:var(--font-sans);"></span></h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="nf-all" onclick="setNewsFilter('all')" class="btn btn-primary btn-sm">All</button>
+              <button type="button" id="nf-H3" onclick="setNewsFilter('H3')" class="btn btn-sm h3-pill">H3 Shifts</button>
+              <button type="button" id="nf-H2" onclick="setNewsFilter('H2')" class="btn btn-sm h2-pill">H2 Bridges</button>
+              <button type="button" id="nf-H1" onclick="setNewsFilter('H1')" class="btn btn-sm h1-pill">H1 Anchors</button>
+            </div>
+          </div>
+          <div id="news-grid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SEGMENT 4: ORG PUZZLE ==================== -->
+      <section id="panel-seg4" class="tab-panel hidden stack-lg">
+        <div class="seg-header">
+          <div>
+            <div class="seg-eyebrow">Segment 4 &middot; <span id="seg4-dur-text">30</span> Minutes</div>
+            <h2>Org Puzzle: 2030 Roles &amp; Links</h2>
+            <p class="seg-subtitle">Click any SteerComm organisation on the constellation to define its unique 2030 role and draw live partner links showing how our pieces interlock.</p>
+          </div>
+          <button type="button" onclick="navigateSegment('seg5')" class="btn btn-primary">Next: Jan 2027 Handoff &rarr;</button>
+        </div>
+
+        <div class="grid-puzzle">
+          <div class="card stack-sm">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h3 style="font-size:18px;">2030 Coalition Constellation</h3>
+                <p style="font-size:12px; color:var(--ink-muted);">Click a node to inspect or edit. Green badge = 2030 role saved.</p>
+              </div>
+              <div style="display:flex; gap:10px; font-size:12px; font-weight:700;">
+                <span style="color:var(--h1);">&#9679; H1</span>
+                <span style="color:var(--h2);">&#9679; H2</span>
+                <span style="color:var(--h3);">&#9679; H3</span>
+              </div>
+            </div>
+            <div class="svg-scroll">
+              <svg id="org-puzzle-svg" viewBox="0 0 640 460" style="width:100%; min-width:460px; height:auto; display:block;" role="img" aria-label="2030 Coalition organisation map"></svg>
+            </div>
+          </div>
+
+          <div class="stack-md">
+            <div class="card stack-sm">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">Selected Piece</div>
+                  <h3 id="puzzle-org-title" style="font-size:20px;">Forum for the Future</h3>
+                </div>
+                <select id="puzzle-org-horizon" class="select" style="width:auto; font-weight:700;">
+                  <option value="H1">H1 Anchor</option>
+                  <option value="H2">H2 Bridge</option>
+                  <option value="H3">H3 Pioneer</option>
+                </select>
+              </div>
+              <div>
+                <label for="puzzle-org-role" class="field-label">Unique 2030 Role / Superpower</label>
+                <textarea id="puzzle-org-role" class="textarea" rows="3" placeholder="What indispensable role does this organisation play in our 2030 picture?"></textarea>
+              </div>
+              <div>
+                <label for="puzzle-org-need" class="field-label">What We Need From Partners by 2030</label>
+                <input id="puzzle-org-need" type="text" class="input" placeholder="e.g., Field evidence, policy champions, community validation..." />
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button id="btn-save-org-role" type="button" class="btn btn-primary">Save Role Piece</button>
+              </div>
+            </div>
+
+            <form id="form-add-link" class="card stack-sm">
+              <h4 style="font-size:16px;">Draw a Coalition Link</h4>
+              <div class="grid-2">
+                <div>
+                  <label for="link-from" class="field-label">From</label>
+                  <select id="link-from" class="select org-select"></select>
+                </div>
+                <div>
+                  <label for="link-to" class="field-label">To</label>
+                  <select id="link-to" class="select org-select"></select>
+                </div>
+              </div>
+              <div>
+                <label for="link-label" class="field-label">Value Exchange / Connection</label>
+                <input id="link-label" type="text" class="input" required maxlength="140" placeholder="e.g., Community safeguards → Siting standards" />
+              </div>
+              <button type="submit" class="btn">+ Draw Connection Link</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="font-size:18px;">Mapped 2030 Coalition Links</h3>
+            <span id="links-count-badge" class="badge-mono" style="font-size:12px; color:var(--ink-muted);">0 links</span>
+          </div>
+          <div id="puzzle-links-list" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SEGMENT 5: JAN 2027 HANDOFF ==================== -->
+      <section id="panel-seg5" class="tab-panel hidden stack-lg">
+        <div class="seg-header no-print">
+          <div>
+            <div class="seg-eyebrow">Segment 5 &middot; <span id="seg5-dur-text">10</span> Minutes</div>
+            <h2>Handoff: Synthesis for January 2027</h2>
+            <p class="seg-subtitle">Everything captured live across the 90-minute hybrid session, consolidated into a shared record ready for January 2027 strategy planning.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-copy-md" type="button" class="btn btn-primary">Copy Markdown Brief</button>
+            <button id="btn-download-md" type="button" class="btn">Download .md</button>
+            <button id="btn-export-json" type="button" class="btn">Export JSON</button>
+            <button type="button" onclick="window.print()" class="btn">Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <h3 style="font-size:20px;">Plenary Closing Synthesis</h3>
+          <div class="grid-2">
+            <div>
+              <label for="handoff-northstar" class="field-label">Shared 2030 North Star Statement</label>
+              <textarea id="handoff-northstar" class="textarea" rows="3" placeholder="In one sentence, what is the shared 2030 ambition we are carrying into January 2027?"></textarea>
+            </div>
+            <div>
+              <label for="handoff-questions" class="field-label">Key Tensions &amp; Questions for January 2027 Strategy</label>
+              <textarea id="handoff-questions" class="textarea" rows="3" placeholder="What strategic choices or sequencing decisions should open the January 2027 strategy meeting?"></textarea>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btn-save-handoff" type="button" class="btn btn-primary btn-sm">Save Closing Synthesis</button>
+          </div>
+        </div>
+
+        <div id="handoff-summary-grid" class="grid-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== SHARED BACKDROP ==================== -->
+  <div id="modal-backdrop" class="backdrop hidden no-print" onclick="closeAllOverlays()"></div>
+
+  <!-- ==================== TACTICS PARKING LOT DRAWER ==================== -->
+  <aside id="parking-drawer" class="drawer hidden no-print" aria-label="January 2027 Tactics Parking Lot">
+    <div style="padding:18px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+      <div>
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--lime-ink);">Core Guardrail &middot; Stay Out of Tactics</div>
+        <h3 style="font-size:20px; margin-top:2px;">January 2027 Tactics Lot</h3>
+        <p style="font-size:12px; color:var(--ink-muted); margin-top:4px;">Park operational, budget, or implementation items here so nothing is lost while keeping today in 2030 foresight mode.</p>
+      </div>
+      <button type="button" onclick="closeAllOverlays()" class="btn btn-sm" aria-label="Close">&times;</button>
+    </div>
+    <form id="form-add-parking" style="padding:14px 20px; border-bottom:1px solid var(--border); background:var(--bg);" class="stack-sm">
+      <input id="parking-text" type="text" class="input" required maxlength="400" placeholder="Park a 2027 tactical or operational question..." />
+      <div style="display:flex; gap:8px;">
+        <select id="parking-org" class="select org-select" style="flex:1;"></select>
+        <button type="submit" class="btn btn-primary">Park Item</button>
+      </div>
+    </form>
+    <div id="parking-list" style="padding:16px 20px; overflow-y:auto; flex:1;" class="stack-sm"></div>
+  </aside>
+
+  <!-- ==================== SHARE & QR CODE MODAL (FACILITATOR) ==================== -->
+  <div id="share-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="share-modal-title" style="font-size:20px;">Invite In-Room &amp; Online Participants</h3>
+      <button type="button" onclick="closeAllOverlays()" class="btn btn-sm">&times;</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-muted);">
+      Project this QR code for In-Room participants or paste the link into Zoom chat for Online participants. Everyone syncs in real time.
+    </p>
+    <div id="qr-container" class="qr-frame"></div>
+    <div style="text-align:center; margin-bottom:14px;">
+      <div style="font-size:12px; color:var(--ink-muted);">Room Code</div>
+      <div id="share-room-code" class="badge-mono" style="font-size:26px; font-weight:800; letter-spacing:0.08em;">REI2027</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <input id="share-join-url" type="text" class="input badge-mono" readonly />
+      <button id="btn-copy-join-url" type="button" class="btn btn-primary">Copy Link</button>
+    </div>
+  </div>
+
+  <!-- ==================== FACILITATOR SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 id="settings-modal-title" style="font-size:20px;">Facilitator Session Settings</h3>
+      <button type="button" onclick="closeAllOverlays()" class="btn btn-sm">&times;</button>
+    </div>
+
+    <form id="form-session-settings" class="stack-md">
+      <div>
+        <div class="field-label">Segment Timings (Minutes)</div>
+        <div class="grid-5">
+          <div>
+            <label for="set-dur-seg1" class="field-label">1. Check-In</label>
+            <input id="set-dur-seg1" type="number" min="1" max="120" class="input badge-mono" />
+          </div>
+          <div>
+            <label for="set-dur-seg2" class="field-label">2. H1 Scan</label>
+            <input id="set-dur-seg2" type="number" min="1" max="120" class="input badge-mono" />
+          </div>
+          <div>
+            <label for="set-dur-seg3" class="field-label">3. 2030 News</label>
+            <input id="set-dur-seg3" type="number" min="1" max="120" class="input badge-mono" />
+          </div>
+          <div>
+            <label for="set-dur-seg4" class="field-label">4. Org Puzzle</label>
+            <input id="set-dur-seg4" type="number" min="1" max="120" class="input badge-mono" />
+          </div>
+          <div>
+            <label for="set-dur-seg5" class="field-label">5. Handoff</label>
+            <input id="set-dur-seg5" type="number" min="1" max="120" class="input badge-mono" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="set-orgs-textarea" class="field-label">Participating Organisations (one per line)</label>
+        <textarea id="set-orgs-textarea" class="textarea" rows="7"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">Save Timings &amp; Organisations</button>
+    </form>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+
+    <div class="stack-sm">
+      <div class="field-label">Rehearsal &amp; Room Reset</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btn-load-dry-run" type="button" class="btn">Load Generic Dry-Run Sample</button>
+        <button id="btn-reset-room" type="button" class="btn btn-danger">Reset Room to Blank</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden no-print"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

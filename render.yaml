@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: rei-ph-three-horizons-2027
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FACILITATOR_PIN
+        value: "2027"

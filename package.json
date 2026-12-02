@@ -1,0 +1,22 @@
+{
+  "name": "rei-ph-three-horizons-2027",
+  "version": "1.0.0",
+  "description": "Real-time hybrid strategic foresight workshop app for Responsible Energy Initiative Philippines — Three Horizons Visioning: SteerComm 2027",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "keywords": [
+    "three-horizons",
+    "strategic-foresight",
+    "hybrid-workshop",
+    "rei-philippines",
+    "realtime"
+  ],
+  "license": "MIT"
+}
