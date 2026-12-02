@@ -208,8 +208,8 @@
       });
     });
 
-    $('form-join-participant').addEventListener('submit', (e) => {
-      e.preventDefault();
+    const handleParticipantJoin = (e) => {
+      if (e) e.preventDefault();
       const errEl = $('join-error');
       if (errEl) errEl.classList.add('hidden');
       const roomCode = normalizeCode($('join-room').value);
@@ -221,17 +221,23 @@
           errEl.textContent = 'Please enter your name to join.';
           errEl.classList.remove('hidden');
         }
+        $('join-name').focus();
         return;
       }
       enterSession({ role: 'participant', roomCode, name, org, mode: selectedJoinMode });
-    });
+    };
 
-    $('form-join-facilitator').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const handleFacilitatorJoin = async (e) => {
+      if (e) e.preventDefault();
       const roomCode = normalizeCode($('fac-room').value);
       const pin = $('fac-pin').value.trim();
       const errEl = $('fac-error');
+      const btn = $('btn-submit-facilitator');
       errEl.classList.add('hidden');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Connecting...';
+      }
 
       try {
         const res = await fetch(apiUrl('api/auth/facilitator'), {
@@ -239,18 +245,26 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pin })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
           errEl.textContent = data.error || 'Invalid facilitator passcode';
           errEl.classList.remove('hidden');
           return;
         }
         enterSession({ role: 'facilitator', roomCode, pin, name: 'Facilitator', org: DEFAULT_ORGS[0], mode: 'Room' });
-      } catch (_) {
-        errEl.textContent = 'Could not reach server. Please retry.';
+      } catch (err) {
+        errEl.textContent = `Could not reach server (${err && err.message ? err.message : 'network error'}). Please retry.`;
         errEl.classList.remove('hidden');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Launch Facilitator & Plenary Board';
+        }
       }
-    });
+    };
+
+    $('form-join-participant').addEventListener('submit', handleParticipantJoin);
+    $('form-join-facilitator').addEventListener('submit', handleFacilitatorJoin);
 
     // Restore existing session on refresh unless ?room explicitly differs
     try {
@@ -265,12 +279,6 @@
   function enterSession(idObj) {
     identity = idObj;
     try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(identity)); } catch (_) {}
-
-    // Keep clean room query param in browser URL (ignore if restricted by iframe sandbox)
-    try {
-      const nextUrl = `${window.location.pathname}?room=${encodeURIComponent(identity.roomCode)}`;
-      window.history.replaceState({}, '', nextUrl);
-    } catch (_) {}
 
     $('lobby-screen').classList.add('hidden');
     $('app-shell').classList.remove('hidden');

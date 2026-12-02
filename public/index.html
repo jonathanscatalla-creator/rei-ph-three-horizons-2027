@@ -29,14 +29,14 @@
 
       <div class="lobby-body">
         <!-- Participant Join Form -->
-        <form id="form-join-participant" class="stack-md">
+        <form id="form-join-participant" class="stack-md" novalidate onsubmit="return false;">
           <div>
             <label for="join-room" class="field-label">Session Room Code</label>
-            <input id="join-room" type="text" class="input badge-mono" value="REI2027" required maxlength="20" placeholder="e.g., REI2027" />
+            <input id="join-room" type="text" class="input badge-mono" value="REI2027" maxlength="20" placeholder="e.g., REI2027" />
           </div>
           <div>
             <label for="join-name" class="field-label">Your Name</label>
-            <input id="join-name" type="text" class="input" required maxlength="60" placeholder="e.g., Mina R." />
+            <input id="join-name" type="text" class="input" maxlength="60" placeholder="e.g., Mina R." />
           </div>
           <div>
             <label for="join-org" class="field-label">Organisation</label>
@@ -63,24 +63,24 @@
             </div>
           </div>
           <div id="join-error" class="hidden" style="color:var(--h1); font-size:12px; font-weight:600;"></div>
-          <button type="submit" class="btn btn-primary btn-lg">Join Live Session Board</button>
+          <button id="btn-submit-participant" type="submit" class="btn btn-primary btn-lg">Join Live Session Board</button>
         </form>
 
         <!-- Facilitator Launch Form -->
-        <form id="form-join-facilitator" class="stack-md hidden">
+        <form id="form-join-facilitator" class="stack-md hidden" novalidate onsubmit="return false;">
           <div>
             <label for="fac-room" class="field-label">Session Room Code</label>
-            <input id="fac-room" type="text" class="input badge-mono" value="REI2027" required maxlength="20" placeholder="e.g., REI2027" />
+            <input id="fac-room" type="text" class="input badge-mono" value="REI2027" maxlength="20" placeholder="e.g., REI2027" />
           </div>
           <div>
             <label for="fac-pin" class="field-label">Facilitator Passcode</label>
-            <input id="fac-pin" type="password" class="input badge-mono" value="2027" required placeholder="Default: 2027" />
+            <input id="fac-pin" type="password" class="input badge-mono" value="2027" placeholder="Default: 2027" />
             <p style="font-size:12px; color:var(--ink-muted); margin-top:5px;">
               Unlocks plenary segment pacing, live timer control, QR sharing, pairing, and session settings.
             </p>
           </div>
           <div id="fac-error" class="hidden" style="color:var(--h1); font-size:12px; font-weight:600;"></div>
-          <button type="submit" class="btn btn-navy btn-lg">Launch Facilitator &amp; Plenary Board</button>
+          <button id="btn-submit-facilitator" type="submit" class="btn btn-navy btn-lg">Launch Facilitator &amp; Plenary Board</button>
         </form>
       </div>
     </div>

@@ -87,7 +87,7 @@ function serveStatic(res, reqPathname, headOnly = false) {
     const ext = path.extname(fullPath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300'
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
     });
     res.end(headOnly ? undefined : content);
   });
@@ -103,7 +103,7 @@ function createAppServer(options = {}) {
     const pathname = url.pathname;
 
     if (pathname !== '/api/health') {
-      console.log(`[http] ${req.method} ${pathname}`);
+      console.log(`[http] ${req.method} ${req.url}`);
     }
 
     if (req.method === 'OPTIONS') {
