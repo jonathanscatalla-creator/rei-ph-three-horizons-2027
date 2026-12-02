@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- ==================== LOBBY / ENTRY SCREEN ==================== -->
-  <section id="lobby-screen" class="lobby-wrap">
+  <!-- ==================== OPTIONAL LOBBY / ROOM SWITCHER ==================== -->
+  <section id="lobby-screen" class="lobby-wrap hidden">
     <div class="lobby-card">
       <div class="lobby-hero">
         <div class="lobby-eyebrow">Responsible Energy Initiative Philippines</div>
@@ -87,7 +87,7 @@
   </section>
 
   <!-- ==================== MAIN LIVE WORKSHOP APP ==================== -->
-  <div id="app-shell" class="hidden">
+  <div id="app-shell">
     <header class="topbar no-print">
       <div class="container">
         <div class="topbar-row">
@@ -116,7 +116,7 @@
             <div class="timer-pill">
               <span id="timer-seg-label" style="font-size:12px; color:var(--ink-muted);">Seg 1</span>
               <span id="timer-display" class="timer-time">10:00</span>
-              <span id="fac-timer-controls" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+              <span id="fac-timer-controls" style="display:inline-flex; gap:4px; align-items:center;">
                 <button id="btn-timer-toggle" type="button" class="btn btn-primary btn-sm">Start</button>
                 <button id="btn-timer-plus2" type="button" class="btn btn-sm" title="Add 2 minutes">+2m</button>
                 <button id="btn-timer-reset" type="button" class="btn btn-sm" title="Reset segment timer">&#8634;</button>
@@ -130,14 +130,17 @@
             </button>
 
             <!-- Facilitator-only Controls -->
-            <button id="btn-open-share" type="button" class="btn btn-primary btn-sm hidden">Share / QR</button>
-            <button id="btn-open-settings" type="button" class="btn btn-sm hidden">Settings</button>
+            <button id="btn-open-share" type="button" class="btn btn-primary btn-sm">Share / QR</button>
+            <button id="btn-open-settings" type="button" class="btn btn-sm">Settings</button>
 
-            <!-- Theme + Role Switch -->
-            <button id="btn-toggle-theme" type="button" class="btn btn-sm" title="Toggle light/dark theme" aria-label="Toggle theme">&#9788;</button>
-            <button id="btn-switch-role" type="button" class="btn btn-sm" title="Switch role or room">
-              <span id="role-badge-text">Participant</span>
+            <!-- Instant View Toggle + Room Switcher + Theme -->
+            <button id="btn-quick-role-toggle" type="button" class="btn btn-sm" title="Flip between Facilitator View and Participant View">
+              <span id="quick-role-label">View: Facilitator</span>
             </button>
+            <button id="btn-switch-role" type="button" class="btn btn-sm" title="Change room or participant profile">
+              <span id="role-badge-text">Room</span>
+            </button>
+            <button id="btn-toggle-theme" type="button" class="btn btn-sm" title="Toggle light/dark theme" aria-label="Toggle theme">&#9788;</button>
           </div>
         </div>
 

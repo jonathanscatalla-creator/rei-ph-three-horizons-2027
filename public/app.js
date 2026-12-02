@@ -266,13 +266,62 @@
     $('form-join-participant').addEventListener('submit', handleParticipantJoin);
     $('form-join-facilitator').addEventListener('submit', handleFacilitatorJoin);
 
-    // Restore existing session on refresh unless ?room explicitly differs
+    // Auto-enter directly into the live session without a blocking sign-in wall!
+    const urlRole = params.get('role');
+    const targetRoom = normalizeCode(urlRoom || 'REI2027');
+    let restored = null;
     try {
       const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || 'null');
       if (saved && saved.roomCode && (!urlRoom || normalizeCode(urlRoom) === saved.roomCode)) {
-        enterSession(saved);
+        restored = saved;
       }
     } catch (_) {}
+
+    if (urlRole === 'participant') {
+      enterSession({
+        role: 'participant',
+        roomCode: targetRoom,
+        name: (restored && restored.name && restored.name !== 'Facilitator') ? restored.name : '',
+        org: (restored && restored.org) || DEFAULT_ORGS[0],
+        mode: (restored && restored.mode) || 'Online'
+      });
+    } else if (restored) {
+      enterSession(restored);
+    } else {
+      enterSession({
+        role: 'facilitator',
+        roomCode: targetRoom,
+        pin: '2027',
+        name: 'Facilitator',
+        org: DEFAULT_ORGS[0],
+        mode: 'Room'
+      });
+    }
+  }
+
+  function buildInitialLocalState(code) {
+    const orgRoles = {};
+    DEFAULT_ORGS.forEach(o => { orgRoles[o] = { horizon: 'H2', role: '', need: '' }; });
+    return {
+      code,
+      isDemo: false,
+      activeSegment: 'overview',
+      orgs: [...DEFAULT_ORGS],
+      durations: { overview: 5400, seg1: 600, seg2: 600, seg3: 1800, seg4: 1800, seg5: 600 },
+      timer: { segment: 'seg1', durationSeconds: 600, remainingSeconds: 600, running: false, startedAt: null },
+      participants: DEFAULT_ORGS.map((org, idx) => ({
+        id: `seed_${idx}`, org, name: '', mode: idx % 2 === 0 ? 'Room' : 'Online', first: '', second: '', third: ''
+      })),
+      voiceNotes: '',
+      pairs: [],
+      melItems: [],
+      newsItems: [],
+      orgRoles,
+      orgLinks: [],
+      parkingLot: [],
+      handoff: { northStar: '', questions: '' },
+      connectedClients: 1
+    };
   }
 
   // ==================== ENTERING & SYNCING ROOM ====================
@@ -285,9 +334,11 @@
 
     const isFac = identity.role === 'facilitator';
     $('hdr-room-code').textContent = identity.roomCode;
+    const quickLbl = $('quick-role-label');
+    if (quickLbl) quickLbl.textContent = isFac ? 'View: Facilitator' : 'View: Participant';
     $('role-badge-text').textContent = isFac
-      ? 'Facilitator (Switch)'
-      : `${identity.name} · ${identity.mode}`;
+      ? 'Room / Join'
+      : (identity.name ? `${identity.name} · ${identity.mode}` : 'Set Profile');
 
     $('fac-timer-controls').classList.toggle('hidden', !isFac);
     $('btn-open-share').classList.toggle('hidden', !isFac);
@@ -299,6 +350,11 @@
     $('mv-name').value = isFac ? '' : (identity.name || '');
     $('mv-mode').value = identity.mode || 'Room';
 
+    // Render immediately with local defaults before network completes
+    if (!roomState || roomState.code !== identity.roomCode) {
+      roomState = buildInitialLocalState(identity.roomCode);
+    }
+    renderAll();
     connectSSE();
   }
 
@@ -307,9 +363,6 @@
       eventSource.close();
       eventSource = null;
     }
-    try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
-    identity = null;
-    roomState = null;
     $('app-shell').classList.add('hidden');
     $('lobby-screen').classList.remove('hidden');
   }
@@ -1092,7 +1145,7 @@
 
   function openShareModal() {
     closeAllOverlays();
-    const joinUrl = `${BASE_URL}?room=${encodeURIComponent(identity.roomCode)}`;
+    const joinUrl = `${BASE_URL}?room=${encodeURIComponent(identity.roomCode)}&role=participant`;
     $('share-room-code').textContent = identity.roomCode;
     $('share-join-url').value = joinUrl;
     $('qr-container').innerHTML = `<img src="${apiUrl(`api/qr?text=${encodeURIComponent(joinUrl)}`)}" alt="QR code to join room ${escapeHtml(identity.roomCode)}" />`;
@@ -1156,6 +1209,17 @@
     $('btn-toggle-theme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    $('btn-quick-role-toggle').addEventListener('click', () => {
+      if (!identity) return;
+      const nextRole = identity.role === 'facilitator' ? 'participant' : 'facilitator';
+      enterSession({
+        ...identity,
+        role: nextRole,
+        pin: nextRole === 'facilitator' ? (identity.pin || '2027') : undefined
+      });
+      showToast(nextRole === 'facilitator' ? 'Switched to Facilitator / Plenary View' : 'Switched to Participant View');
     });
 
     $('btn-switch-role').addEventListener('click', leaveToLobby);
